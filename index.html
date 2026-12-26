@@ -198,8 +198,10 @@ function glEncode(v,to=[]){const num=(n)=>{do{const b=Number(n&127n);n>>=7n;to.p
   else{const k=Object.keys(v).sort();num(BigInt(k.length)<<3n|6n);k.forEach((x)=>{const s=new TextEncoder().encode(x);num(BigInt(s.length));to.push(...s);glEncode(v[x],to)})}
   return to}
 function glText(hex){const b=CW.hexToBytes(hex.startsWith("0x")?hex:"0x"+hex);let i=0,n=0n,s=0n;for(;;){const x=b[i++];n|=BigInt(x&127)<<s;s+=7n;if(x<128)break}if((n&7n)!==4n)throw new Error("Unexpected answer from the court");return new TextDecoder().decode(b.slice(i,i+Number(n>>3n)))}
+// The method's name goes under an empty key, and an empty argument list is left out.
+const glCall=(method,args)=>args.length?{"":method,args}:{"":method};
 async function courtRead(method,args){
-  const data=CW.toRlp([CW.bytesToHex(new Uint8Array(glEncode({method,args}))),"0x00"]);
+  const data=CW.toRlp([CW.bytesToHex(new Uint8Array(glEncode(glCall(method,args)))),"0x00"]);
   const a=await post(NET.node[C.network]||NET.node.bradbury,{jsonrpc:"2.0",id:1,method:"gen_call",params:[{type:"read",to:C.court,from:ZERO,data,transaction_hash_variant:"latest-nonfinal"}]});
   if(a.error)throw new Error(a.error.message);const r=a.result;if(r?.status?.code)throw new Error(r.status.message);return glText(typeof r==="string"?r:r.data)}
 

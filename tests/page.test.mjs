@@ -12,9 +12,9 @@ const html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.ur
 const cut = (from, to) => html.slice(html.indexOf(from), html.indexOf(to));
 
 test("court reads are encoded and decoded like the SDK does it", () => {
-  const { glEncode, glText } = new Function("CW", `${cut("function glEncode", "async function courtRead")} return { glEncode, glText }`)({ hexToBytes });
-  for (const [method, args] of [["list_rulings", [0, 50]], ["get_ruling", [`0x${"ab".repeat(32)}`, 300]], ["get_config", ["\u00e9"]]]) {
-    const mine = new Uint8Array(glEncode({ method, args }));
+  const { glEncode, glText, glCall } = new Function("CW", `${cut("function glEncode", "async function courtRead")} return { glEncode, glText, glCall }`)({ hexToBytes });
+  for (const [method, args] of [["list_rulings", [0, 50]], ["get_ruling", [`0x${"ab".repeat(32)}`, 300]], ["get_config", ["\u00e9"]], ["get_config", []]]) {
+    const mine = new Uint8Array(glEncode(glCall(method, args)));
     const theirs = abi.calldata.encode(abi.calldata.makeCalldataObject(method, args, undefined));
     assert.deepEqual([...mine], [...theirs]);
     assert.equal(toRlp([bytesToHex(mine), "0x00"]), abi.transactions.serialize([theirs, false]));
