@@ -1,0 +1,14 @@
+{
+  "tokens": {
+    "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0": [
+      ["https://docs.lido.fi/deployed-contracts/", "https://docs.lido.fi/guides/lido-tokens-integration-guide"]
+    ],
+    "0x4c9edd5852cd905f086c759e8383e09bff1e68b3": [
+      ["https://docs.ethena.fi/technical-design/key-addresses", "https://docs.ethena.fi/"]
+    ]
+  },
+  "hosts": {
+    "docs.lido.fi": ["https://docs.lido.fi/deployed-contracts/", "https://docs.lido.fi/guides/lido-tokens-integration-guide"],
+    "docs.ethena.fi": ["https://docs.ethena.fi/technical-design/key-addresses", "https://docs.ethena.fi/"]
+  }
+}

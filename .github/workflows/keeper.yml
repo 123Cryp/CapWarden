@@ -1,0 +1,39 @@
+name: Keeper
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capwarden-wallet
+  cancel-in-progress: false
+
+jobs:
+  keeper:
+    # Starts only after the repository variable KEEPER_ENABLED is set to true.
+    if: vars.KEEPER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      CAPWARDEN_NETWORK: ${{ vars.CAPWARDEN_NETWORK || 'bradbury' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - uses: actions/cache@v4
+        with:
+          path: build/keeper-*.json
+          key: keeper-${{ github.run_id }}
+          restore-keys: keeper-
+      - run: npm run keeper
+        env:
+          CAPWARDEN_PRIVATE_KEY: ${{ secrets.CAPWARDEN_PRIVATE_KEY }}
+          LEADER_TIME_UNITS: ${{ vars.LEADER_TIME_UNITS }}
+          VALIDATOR_TIME_UNITS: ${{ vars.VALIDATOR_TIME_UNITS }}
+          KEEPER_MINUTES: "45"

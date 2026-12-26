@@ -1,0 +1,378 @@
+{
+ "about": "Third-party sources, copied byte for byte. blob is the git object id of the file in its upstream commit.",
+ "repos": [
+  "morpho-labs/morpho-blue-irm@a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+  "morpho-org/metamorpho-v1.1@0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+  "morpho-org/morpho-blue@55d2d99304fb3fb930c688462ae2ccabb1d533ad",
+  "morpho-org/morpho-blue@78a059bd7318418465b06b8da96dc133e31ed3d9",
+  "openzeppelin/openzeppelin-contracts@932fddf69a699a9a80fd2396fd1a2ab91cdda123"
+ ],
+ "files": {
+  "metamorpho-v1.1/lib/morpho-blue/src/Morpho.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/Morpho.sol",
+   "blob": "d27316661c14c831166e5e733e02477436fc659c"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/interfaces/IERC20.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/interfaces/IERC20.sol",
+   "blob": "4d16188d2563b034f240b5c5aa264e10a5502b5c"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/interfaces/IIrm.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/interfaces/IIrm.sol",
+   "blob": "3de0bc1e8c5bada783e0b1d303242ce339efdd69"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/interfaces/IMorpho.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/interfaces/IMorpho.sol",
+   "blob": "0f760600dd2cb2170500749f023bbfa76007a42d"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/interfaces/IMorphoCallbacks.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/interfaces/IMorphoCallbacks.sol",
+   "blob": "b4c7898f7445d8bea740d33db56718834056df7f"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/interfaces/IOracle.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/interfaces/IOracle.sol",
+   "blob": "482737ef92f56722201610d2e42a4433431a4cec"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/ConstantsLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/ConstantsLib.sol",
+   "blob": "c4e49fe5470fb5f93e0f4e2f051ad1c45bcbbac8"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/ErrorsLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/ErrorsLib.sol",
+   "blob": "3a1d50d1d4367c11155f8a8871c9c772115c426c"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/EventsLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/EventsLib.sol",
+   "blob": "2ff9b829d45289aa6165788bdadc9cbee60ff4ae"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/MarketParamsLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/MarketParamsLib.sol",
+   "blob": "456b0e17e45eb43deeddc97424e113445c1dff24"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/MathLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/MathLib.sol",
+   "blob": "653db4f87580d5f9fd6162a78715d5416f8aac63"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/SafeTransferLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/SafeTransferLib.sol",
+   "blob": "02c3c0a38d2cafba9e60c95177e4c85ee4f5df34"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/SharesMathLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/SharesMathLib.sol",
+   "blob": "3ed7115b5bcc491199446837c5a737eb80c5675c"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/UtilsLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/UtilsLib.sol",
+   "blob": "f343ef769d04dc037578c226f23aca420f29da26"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/periphery/MorphoBalancesLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/periphery/MorphoBalancesLib.sol",
+   "blob": "181bc50723aaed83d44d4ed630c4dafb52da9942"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/periphery/MorphoLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/periphery/MorphoLib.sol",
+   "blob": "c366d1a6bb309ca6597e7feedd41bada50054839"
+  },
+  "metamorpho-v1.1/lib/morpho-blue/src/libraries/periphery/MorphoStorageLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "78a059bd7318418465b06b8da96dc133e31ed3d9",
+   "path": "src/libraries/periphery/MorphoStorageLib.sol",
+   "blob": "68d0f6ae50c9b0b81655b4038279a5317c295123"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/access/Ownable.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/access/Ownable.sol",
+   "blob": "bd96f6661dcbf7b2d4948823ac0e7bfb4ba31fb1"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/access/Ownable2Step.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/access/Ownable2Step.sol",
+   "blob": "f0427e2fd87d535ae51bda98112711fabb09a7a7"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/interfaces/IERC4626.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/interfaces/IERC4626.sol",
+   "blob": "cfff53b9738a77cd9a9d80bb314b20e579a22b89"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/interfaces/IERC5267.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/interfaces/IERC5267.sol",
+   "blob": "47a9fd5885563f1d65a77f0847bdd91bfed9d17a"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/interfaces/draft-IERC6093.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/interfaces/draft-IERC6093.sol",
+   "blob": "f6990e607c9da67575cbd44d933f89f3431b98ff"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/token/ERC20/ERC20.sol",
+   "blob": "1fde5279d0030b26cf5315048405e1bb0ecf2cfc"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/token/ERC20/IERC20.sol",
+   "blob": "db01cf4c751ccbeebf0b515c5036b793283bc7a0"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/token/ERC20/extensions/ERC20Permit.sol",
+   "blob": "36667adf1e89e658e3f4b3e8601f26ecf31949aa"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC4626.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/token/ERC20/extensions/ERC4626.sol",
+   "blob": "ec6087231cb5e9a8c9a91d3eec8583fb89e1e168"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/token/ERC20/extensions/IERC20Metadata.sol",
+   "blob": "1a38cba3e06a780ecc275aaa53d547cd43aba803"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Permit.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/token/ERC20/extensions/IERC20Permit.sol",
+   "blob": "5af48101ab81fda6abcefdf35b2f0f2017e32920"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/token/ERC20/utils/SafeERC20.sol",
+   "blob": "bb65709b46bdd5f00e253b298f24e49fa6660c07"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/Address.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/Address.sol",
+   "blob": "b7e3059529a8c92d7fcc9f50d4f4d635057cad07"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/Context.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/Context.sol",
+   "blob": "9037dcd149c91265633753283d91a06036a32c18"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/Multicall.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/Multicall.sol",
+   "blob": "2d925a91eed63105c6426e68e0c67ce5e457492d"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/Nonces.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/Nonces.sol",
+   "blob": "37451ff93a595bc3626f2d582dc44e3d31cd95ce"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/ShortStrings.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/ShortStrings.sol",
+   "blob": "fdfe774d635276cb9fbf6e5177ea2c5386091413"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/StorageSlot.sol",
+   "blob": "08418327a5976bc6e10550a2fd8162f97edeb049"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/Strings.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/Strings.sol",
+   "blob": "b2c0a40fb2a900056d77c4f84d4c121f188e61aa"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/cryptography/ECDSA.sol",
+   "blob": "04b3e5e06468b1727ec9bd695e16a46c2177051b"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/cryptography/EIP712.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/cryptography/EIP712.sol",
+   "blob": "8e548cdd8f043e7058f79a91ae3b19e331fb907f"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/cryptography/MessageHashUtils.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/cryptography/MessageHashUtils.sol",
+   "blob": "8836693e79b181b04f2bf54d35f2aa1e693262c1"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/math/Math.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/math/Math.sol",
+   "blob": "9681524529b34f34033ae97064a2700bfc4eec00"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/math/SafeCast.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/math/SafeCast.sol",
+   "blob": "0ed458b43c2b4edf363ab9ea940adb529b1671e2"
+  },
+  "metamorpho-v1.1/lib/openzeppelin-contracts/contracts/utils/math/SignedMath.sol": {
+   "repo": "openzeppelin/openzeppelin-contracts",
+   "commit": "932fddf69a699a9a80fd2396fd1a2ab91cdda123",
+   "path": "contracts/utils/math/SignedMath.sol",
+   "blob": "66a615162921b564204ebcc30037d4d806855b28"
+  },
+  "metamorpho-v1.1/src/MetaMorphoV1_1.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/MetaMorphoV1_1.sol",
+   "blob": "73a846a16fbd406b4a9917d23d997483d65de804"
+  },
+  "metamorpho-v1.1/src/MetaMorphoV1_1Factory.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/MetaMorphoV1_1Factory.sol",
+   "blob": "fea5cd40ce62a2d2552cf22d176b291e3f7e5d2c"
+  },
+  "metamorpho-v1.1/src/interfaces/IMetaMorphoV1_1.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/interfaces/IMetaMorphoV1_1.sol",
+   "blob": "790b2913afbd351916451c7a844a456d29cc163d"
+  },
+  "metamorpho-v1.1/src/interfaces/IMetaMorphoV1_1Factory.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/interfaces/IMetaMorphoV1_1Factory.sol",
+   "blob": "97b5910d1abfda937e79df1ada36a632e0003865"
+  },
+  "metamorpho-v1.1/src/libraries/ConstantsLib.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/libraries/ConstantsLib.sol",
+   "blob": "1aeddf65b903f254d316f93f8a90187f3b773388"
+  },
+  "metamorpho-v1.1/src/libraries/ErrorsLib.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/libraries/ErrorsLib.sol",
+   "blob": "e64fa9b6cf90aeeb77d080db668756927f1b2950"
+  },
+  "metamorpho-v1.1/src/libraries/EventsLib.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/libraries/EventsLib.sol",
+   "blob": "3e9cd12867252fac09a9dc0b17fb1d594653083b"
+  },
+  "metamorpho-v1.1/src/libraries/PendingLib.sol": {
+   "repo": "morpho-org/metamorpho-v1.1",
+   "commit": "0f9b82723d804b78bd4b76c0fe81a14722aa2550",
+   "path": "src/libraries/PendingLib.sol",
+   "blob": "45be617b3a2b95839b56fd3a1a806a3d501f8417"
+  },
+  "morpho-blue-irm/lib/morpho-blue/src/interfaces/IIrm.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "55d2d99304fb3fb930c688462ae2ccabb1d533ad",
+   "path": "src/interfaces/IIrm.sol",
+   "blob": "3de0bc1e8c5bada783e0b1d303242ce339efdd69"
+  },
+  "morpho-blue-irm/lib/morpho-blue/src/interfaces/IMorpho.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "55d2d99304fb3fb930c688462ae2ccabb1d533ad",
+   "path": "src/interfaces/IMorpho.sol",
+   "blob": "9c82524cb56a1b89a5a14ec5ca1e69665bc25cc3"
+  },
+  "morpho-blue-irm/lib/morpho-blue/src/libraries/MarketParamsLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "55d2d99304fb3fb930c688462ae2ccabb1d533ad",
+   "path": "src/libraries/MarketParamsLib.sol",
+   "blob": "456b0e17e45eb43deeddc97424e113445c1dff24"
+  },
+  "morpho-blue-irm/lib/morpho-blue/src/libraries/MathLib.sol": {
+   "repo": "morpho-org/morpho-blue",
+   "commit": "55d2d99304fb3fb930c688462ae2ccabb1d533ad",
+   "path": "src/libraries/MathLib.sol",
+   "blob": "653db4f87580d5f9fd6162a78715d5416f8aac63"
+  },
+  "morpho-blue-irm/src/AdaptiveCurveIrm.sol": {
+   "repo": "morpho-labs/morpho-blue-irm",
+   "commit": "a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+   "path": "src/AdaptiveCurveIrm.sol",
+   "blob": "f19ec822de959a51815b830c2c966f33ed445595"
+  },
+  "morpho-blue-irm/src/interfaces/IAdaptiveCurveIrm.sol": {
+   "repo": "morpho-labs/morpho-blue-irm",
+   "commit": "a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+   "path": "src/interfaces/IAdaptiveCurveIrm.sol",
+   "blob": "0f2659a4d76e05711f3c33bef850287a4ccbcaf1"
+  },
+  "morpho-blue-irm/src/libraries/ErrorsLib.sol": {
+   "repo": "morpho-labs/morpho-blue-irm",
+   "commit": "a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+   "path": "src/libraries/ErrorsLib.sol",
+   "blob": "5cb2c632e40a342375c0c43c5067344e82e2a907"
+  },
+  "morpho-blue-irm/src/libraries/MathLib.sol": {
+   "repo": "morpho-labs/morpho-blue-irm",
+   "commit": "a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+   "path": "src/libraries/MathLib.sol",
+   "blob": "f9cfe3d9abc8e3c709e97572f9a2812e298b5664"
+  },
+  "morpho-blue-irm/src/libraries/UtilsLib.sol": {
+   "repo": "morpho-labs/morpho-blue-irm",
+   "commit": "a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+   "path": "src/libraries/UtilsLib.sol",
+   "blob": "1eae55dd77ad24b5f691d78935ae8b4f69b49f98"
+  },
+  "morpho-blue-irm/src/libraries/adaptive-curve/ConstantsLib.sol": {
+   "repo": "morpho-labs/morpho-blue-irm",
+   "commit": "a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+   "path": "src/libraries/adaptive-curve/ConstantsLib.sol",
+   "blob": "a2c09ad8aaa70b24619f83360e0a2b918f668c07"
+  },
+  "morpho-blue-irm/src/libraries/adaptive-curve/ExpLib.sol": {
+   "repo": "morpho-labs/morpho-blue-irm",
+   "commit": "a7d9cce3451b4a106bfd40933ac57a785b5228f3",
+   "path": "src/libraries/adaptive-curve/ExpLib.sol",
+   "blob": "27110d314b31b6f8756858bc87e9502b80877b0b"
+  }
+ }
+}
