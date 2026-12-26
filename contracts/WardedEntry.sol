@@ -73,6 +73,12 @@ contract WardedEntry {
     {
         if (minTimelock < LOWEST_TIMELOCK) revert TimelockTooShort();
         if (!isWarded(vault, minTimelock, mandates)) revert NotWarded();
+        // An order from an earlier stay that would already be due must not push the user out of this new one.
+        ExitOrder memory old = exitOrders[msg.sender][vault];
+        if (old.active && !isWarded(vault, old.minTimelock, old.mandates)) {
+            delete exitOrders[msg.sender][vault];
+            emit ExitOrderCancelled(msg.sender, vault);
+        }
         address asset = IMorphoVault(vault).asset();
         _call(asset, abi.encodeWithSignature("transferFrom(address,address,uint256)", msg.sender, address(this), assets));
         _call(asset, abi.encodeWithSignature("approve(address,uint256)", vault, assets));
@@ -109,7 +115,8 @@ contract WardedEntry {
         if (shares == 0) revert NothingToExit();
         assets = v.redeem(shares, user, user);
         if (assets * ONE_SHARE < order.minAssetsPerShare * shares) revert PriceTooLow();
-        if (v.balanceOf(user) == 0) delete exitOrders[user][vault];
+        // Morpho rounds maxRedeem down, so a full exit can leave dust worth no more than one unit of the asset.
+        if (v.convertToAssets(v.balanceOf(user)) <= 1) delete exitOrders[user][vault];
         emit Exited(user, vault, shares, assets);
     }
 

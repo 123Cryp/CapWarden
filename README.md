@@ -14,7 +14,7 @@ Depositors in a Morpho vault trust a curator to pick safe markets. Morpho Vault 
 2. Anyone opens a case, normally the keeper. It is bound to the vault, market, cap value and the exact second the cap would take effect.
 3. The court reads the case from the chain.
    - **Hard rules** (LLTV, cap size, oracle, interest model, collateral lists) are computed by the guardian contract from Morpho's state. If one is broken, no model is asked.
-   - **The collateral class** is judged by validators. Each fetches the issuer's pages itself. Code must find the token's address on one page and an exact quote on the other.
+   - **The collateral class** is judged by validators. Each fetches the issuer's pages itself. Code must find the token's address on one page and the exact quote on the other, and validators must agree that the quote supports the verdict.
 4. After finalization the ruling arrives as an external message. The guardian reads the vault again and revokes the cap only if that very submission is still pending.
 
 | Outcome | Effect |
@@ -47,7 +47,7 @@ npm install --ignore-scripts
 npm run test:court     # court logic on an offline SDK stand-in
 npm run test:evm       # guardian, consumer, keeper and proof steps against the real Morpho contracts
 npm run test:page      # the page's encoder against the official SDK
-npm run test:mutation  # 40 deliberate breaks that the tests must catch
+npm run test:mutation  # 52 deliberate breaks that the tests must catch
 npm run vendor         # the Morpho sources against their original commits
 npm run verify         # the live deployment, no key needed
 ```
@@ -57,9 +57,10 @@ npm run verify         # the live deployment, no key needed
 - **The timelock decides everything.** Vault V1.1 allows zero, or 1 to 14 days. With zero no veto is possible. One day leaves room for a ruling; three days leaves room for an appeal or an outage.
 - **The owner stays in charge.** The owner can replace CapWarden after the timelock. CapWarden shows this and cannot block it.
 - **An unclear ruling lets the cap through.** An imitation token ends as a public warning. An owner who wants it stopped must list the allowed collateral, which is a hard rule.
+- **Not audited.** The review in `docs/REVIEW.md` is a self-review.
 - **Test tokens stand in for real ones.** On the testnet the mandate says in public which test token stands for which Ethereum address.
 
-More: [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [status](docs/STATUS.md).
+More: [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [internal review](docs/REVIEW.md), [status](docs/STATUS.md).
 
 ## License
 

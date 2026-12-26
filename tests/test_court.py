@@ -235,8 +235,16 @@ class Consensus(Base):
     def test_different_quotes_for_the_same_verdict_agree(self):
         second = "stake ether and receive wstETH through the protocol at any time"
         self.w.pages[CLASS_URL] = f"{IN_FACT}. {second}."
-        self.w.validator_llm = lambda p: {"verdict": "IN_CLASS", "quote": second}
+        self.w.validator_llm = lambda p: {"supports": True} if "<<<QUOTE" in p else {"verdict": "IN_CLASS", "quote": second}
         self.assertEqual(self.decide()["quote"], IN_FACT)
+
+    def test_validator_that_finds_the_quote_beside_the_point(self):
+        second = "stake ether and receive wstETH through the protocol at any time"
+        self.w.pages[CLASS_URL] = f"{IN_FACT}. {second}."
+        for answer in ({"supports": False}, {"supports": "true"}, {}, "yes", None):
+            with self.subTest(answer=answer):
+                self.w.validator_llm = lambda p: answer if "<<<QUOTE" in p else {"verdict": "IN_CLASS", "quote": second}
+                self.disagree()
 
 
 class RejectedBefore(Base):
@@ -329,8 +337,8 @@ class SourceRules(unittest.TestCase):
 
     def test_web_and_model_run_only_below_the_nondet_call(self):
         for call in ("gl.nondet.web.render", "gl.nondet.exec_prompt"):
-            self.assertEqual(self.text.count(call), 1)
-        self.assertLess(self.text.index("gl.nondet.exec_prompt"), self.text.index("class CapWardenCourt"))
+            self.assertGreaterEqual(self.text.count(call), 1)
+        self.assertLess(self.text.rindex("gl.nondet."), self.text.index("def examine"))
 
     def test_nondet_functions_are_positional_and_do_not_capture_self(self):
         self.assertIn("gl.vm.run_nondet(leader_fn, validator_fn)", self.text)
@@ -474,11 +482,11 @@ class Quotes(unittest.TestCase):
 PAGE = "Intro.\n  stETH\u2019s holders can redeem \u201cstETH\u201d for ether\u00a0at any time.  End. " + "z" * 400
 for name, (quote, want) in {
     "exact": ("holders can redeem", True), "straight_quotes": ("stETH's holders can redeem \"stETH\" for ether at", True),
-    "other_case": ("HOLDERS CAN REDEEM", True), "line_breaks": ("Intro. stETH's holders", True),
+    "other_case": ("HOLDERS CAN REDEEM", False), "line_breaks": ("Intro. stETH's holders", True), "raw_spaces": ("holders  can redeem", False),
     "too_short": ("can redeem", False), "too_long": ("z" * 301, False), "longest": ("z" * 300, True), "empty": ("", False),
     "not_on_page": ("holders can never redeem", False), "two_pieces": ("holders can redeem ... at any time", False),
 }.items():
-    add(Quotes, f"test_{name}", lambda self, quote=quote, want=want: self.assertEqual(m.quote_counts(quote, PAGE), want))
+    add(Quotes, f"test_{name}", lambda self, quote=quote, want=want: self.assertEqual(m.quote_counts(quote, m.plain(PAGE)), want))
 
 
 class Injection(Base):
@@ -525,12 +533,18 @@ for n, line in enumerate([
 
 class Excerpts(Base):
     def test_symbol_far_down_a_long_page_is_still_read(self):
-        self.w.pages[CLASS_URL] = "x " * 30000 + IN_FACT + " y" * 30000
+        self.w.pages[CLASS_URL] = "x " * 25000 + IN_FACT + " y" * 3000
         self.assertEqual(self.decide()["outcome"], 3)
-        self.assertLess(len(page_of(self.w.prompts[0][1])), 14001)
+        self.assertTrue(page_of(self.w.prompts[0][1]).startswith("x x x"))
 
-    def test_symbol_near_the_top_reads_from_the_top(self):
-        self.assertTrue(m.excerpt("Start here. wstETH " + "x " * 9000, "wstETH").startswith("Start here."))
+    def test_quote_in_another_letter_case_is_stored_as_the_page_has_it(self):
+        self.w.llm = lambda p: {"verdict": "IN_CLASS", "quote": IN_FACT.upper()}
+        self.assertEqual(self.decide()["quote"], IN_FACT)
+
+    def test_echo_removal_leaves_an_ordinary_page_alone(self):
+        text = "Lido tokens integration guide. Liquid staking for everyone."
+        self.assertEqual(m.without_echo(text, "https://a.fi/liquid-staking/faq"), text)
+        self.assertEqual(m.without_echo(text, "https://a.fi/x"), text)
 
     def test_missing_symbol_asks_no_model(self):
         self.w.pages[CLASS_URL] = "A page about something else"

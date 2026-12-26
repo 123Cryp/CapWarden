@@ -4,7 +4,7 @@ import path from "node:path";
 import { encodeDeployData } from "viem";
 import { ROOT } from "./compile.mjs";
 import { loadJson, same } from "./net.mjs";
-import { EXPECTED, RULED, endedAsExpected, keeperLogs } from "./proof.mjs";
+import { EXPECTED, RULED, allCases, endedAsExpected, keeperLogs } from "./proof.mjs";
 import { connect } from "./setup.mjs";
 import { ISSUER, STATES } from "./stack.mjs";
 import { checkVendor } from "./vendor.mjs";
@@ -41,8 +41,7 @@ await check("the court sends only to the guardian", async () => same(JSON.parse(
 await check("CapWarden sits in the vault's guardian seat", async () => (await read(guardian, "seat", [vault.address]))[0]);
 await check("accounting is balanced and the guardian holds no money", async () => (await read(guardian, "accounting"))[6] && (await pub.getBalance({ address: guardian.address })) === 0n);
 
-const [, ids] = await read(guardian, "listCases", [0n, 50n]);
-const cases = await Promise.all(ids.map(async (id) => ({ id, ...(await read(guardian, "getCase", [id]))[0] })));
+const cases = await allCases((name, args) => read(guardian, name, args));
 const hex = (id) => `0x${id.toString(16).padStart(64, "0")}`;
 const revokes = await keeperLogs(pub, guardian, d.guardian.block, "CapRevoked");
 const vaultRevokes = await keeperLogs(pub, vault, d.guardian.block, "RevokePendingCap");

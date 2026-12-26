@@ -209,4 +209,14 @@ export async function keeperLogs(pub, contract, fromBlock, eventName, args) {
   return out;
 }
 
+/** Every case, not only the newest page: anyone can open cases, so a cut list could hide the ones that matter. */
+export async function allCases(read) {
+  const out = [];
+  for (let offset = 0n; ; offset += 50n) {
+    const [total, ids] = await read("listCases", [offset, 50n]);
+    out.push(...(await Promise.all(ids.map(async (id) => ({ id, ...(await read("getCase", [id]))[0] })))));
+    if (offset + 50n >= total) return out;
+  }
+}
+
 export { RULED, EXPECTED, same };

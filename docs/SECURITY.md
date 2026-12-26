@@ -19,6 +19,7 @@
 - **Redirects.** Links are checked before fetching. Whether the validators' browser follows a redirect to another host cannot be seen from the contract.
 - **Keeper outage.** If no keeper runs and nobody opens a case, there is no veto. Anyone can open one from the page.
 - **Many caps at once.** A curator can submit many bad caps together. Rulings are paid for one by one, and each takes minutes. A short timelock with hundreds of pending caps could outrun one keeper. More keepers can run side by side.
+- **Approvals.** `WardedEntry` can redeem shares only under an active exit order of the same user, and only to that user.
 - **Unaudited.** For test networks only.
 
 ## Attacks that have a test
@@ -33,6 +34,8 @@
 | Mandate edited after submission | The old version still decides | `a mandate edited after the cap was submitted` |
 | Ruling delivered twice | Second one only logs | `mistake 7` |
 | Token that breaks or floods `symbol()` | Read with a gas and size limit | `a token that breaks or floods its symbol` |
+| Link that contains the address or a sentence | Not evidence | `finding 01`, `finding 02` |
+| New round or flood to hide a warning | The warning stays | `finding 09` |
 | Flood of junk cases | The keeper judges the evidence it knows first and pays for at most three others per run | `a flood of junk cases` |
 
 ## Mistakes designed out
@@ -50,13 +53,8 @@
 | 9. Fetch failure counts against someone | `test_mistake_9`, `mistake 9` |
 | 10. Unbounded lists | `test_mistake_10`, `mistake 10` |
 
-## Hostile review
+## Reviews
 
-The question was: which sequence of calls makes an honest party lose money? Four were found and fixed.
-
-1. **Loosened mandate, silent depositor.** The owner publishes a loose mandate, waits 14 days and the curator adds a bad market. The consumer's exit order did not react. Now a deposit and an exit order name the number of mandate versions the depositor has read, and any new version opens the exit.
-2. **Junk cases starve the keeper.** The curator opens hundreds of cases with useless pages, and the keeper worked through them, newest first, until the timelock ended. Now it judges its own evidence first and limits what it pays for others.
-3. **Close and reopen.** After three days the curator could close and reopen a case, which raised the round and cancelled a ruling in flight. The round now stays.
-4. **Forced exit after coming back.** A finished exit order stayed active, so a stranger could push the user out again later. It now ends after a full exit.
+Before the first release, four ways for an honest party to lose were found and fixed: a loosened mandate that a depositor did not notice, junk cases that starved the keeper, a close and reopen that cancelled a ruling, and an exit order that outlived its exit. The last fix was incomplete. The second review found 18 more problems and is in [REVIEW.md](REVIEW.md). Both are self-reviews.
 
 CapWarden itself holds no money, and `openCase`, `rule` and `closeCase` cannot receive any.

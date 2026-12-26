@@ -26,27 +26,39 @@ const MUTANTS = [
   ["idle markets are vetoed", G, "if (p.collateralToken == address(0)) return (0, true);", ""],
   ["links may leave the listed host", G, "if (_startsWith(a, prefix) && _startsWith(b, prefix)) return true;", "return true;"],
   ["two issuers can be mixed", G, "if (_startsWith(a, prefix) && _startsWith(b, prefix)) return true;", "if (_startsWith(a, prefix)) return true;"],
-  ["user info passes in links", G, `ch == ":" || ch == "~";`, `ch == ":" || ch == "~" || ch == "?" || ch == "%";`],
+  ["user info passes in links", G, `(ch == ":" && i == 5);`, `(ch == ":" && i == 5) || ch == "?" || ch == "%";`],
   ["open cases close at once", G, "if (_isLive(c) && block.timestamp <= c.openedAt + CASE_TIMEOUT) revert StillOpen();", ""],
   ["pages are not bounded", G, "if (size > MAX_PAGE) size = MAX_PAGE;", ""],
   ["counting drifts", G, "if (c.state != State.None) stateCount[c.state] -= 1;", ""],
   ["a hard veto without a breach passes", G, "|| (outcome == VETO_HARD) != (c.breach != 0) || breach != c.breach", ""],
   ["exit while still warded", E, "if (isWarded(vault, order.minTimelock, order.mandates)) revert StillWarded();", ""],
+  ["a hexadecimal address is a host", G, `&& h[labelStart] >= "a"`, ""],
+  ["a page has two spellings", G, `if (ch == "/" && i > 7 && u[i - 1] == "/") return false;`, ""],
+  ["a trailing slash makes a new case", G, `if (u.length == 0 || u[u.length - 1] != "/") return url;`, "if (u.length != 12345) return url;"],
+  ["raw symbol bytes reach the court", G, `return _printable(symbol) ? string(symbol) : "";`, "return string(symbol);"],
+  ["any class text is accepted", G, "if (!_printable(bytes(m.collateralClass))) revert BadMandate();", ""],
+  ["a warning is not remembered", G, "rulingsOf[_submission(c.vault, c.marketId, c.cap, c.validAt)][outcome] += 1;", ""],
+  ["dust keeps an exit order alive", E, "if (v.convertToAssets(v.balanceOf(user)) <= 1)", "if (v.balanceOf(user) == 0)"],
+  ["an old order survives a new deposit", E, "if (old.active && !isWarded(vault, old.minTimelock, old.mandates)) {", "if (false) {"],
   ["exit pays the caller", E, "v.redeem(shares, user, user)", "v.redeem(shares, msg.sender, user)"],
   ["entry ignores a planned guardian change", E, "guardianChangesAt == 0 &&", ""],
   ["entry ignores a newer mandate", E, "if (mandates == 0 || warden.mandateCount(vault) != mandates) return false;", ""],
   ["entry ignores the share price", E, "if (shares < minShares) revert PriceTooLow();", ""],
   ["validator trusts the leader's verdict", C, `theirs["verdict"] != mine["verdict"] or theirs["reason"] != mine["reason"]`, "False"],
-  ["validator does not look for the quote", C, `return quote_counts(theirs["quote"], page)`, "return True"],
+  ["validator does not look for the quote", C, `if not quote_counts(theirs["quote"], text):\n                    return False`, "pass"],
   ["the token address is not looked for", C, `if not shows_address(identity, spec["address"]):`, "if False:"],
-  ["a quote is not needed", C, `if verdict == "UNCLEAR" or not quote_counts(quote, part):`, `if verdict == "UNCLEAR":`],
-  ["instructions count as evidence", C, "if ADDRESSES_THE_JUDGE.search(clean):", "if False:"],
+  ["a quote is not needed", C, `if verdict == "UNCLEAR" or not quote_counts(quote, text):`, `if verdict == "UNCLEAR":`],
+  ["instructions count as evidence", C, "if ADDRESSES_THE_JUDGE.search(quote):", "if False:"],
   ["hosts are not checked", C, `if identity_host not in spec["hosts"]:`, "if False:"],
+  ["a quote need not support the verdict", C, `return quote_supports(spec, theirs["verdict"], theirs["quote"])`, "return True"],
+  ["a link may name the address", C, `if spec["address"][2:] in spec["identity_url"].lower():`, "if False:"],
+  ["a page may repeat its link", C, `without_echo(plain(page), spec["class_url"])`, "plain(page)"],
+  ["a long page is cut in silence", C, "if len(text) > MAX_PAGE_CHARS:", "if False:"],
   ["a failed fetch is ruled unclear", C, `if found["verdict"] == RETRY:\n            raise gl.vm.UserError(found["reason"])`, `if found["verdict"] == RETRY:\n            found["verdict"] = "UNCLEAR"`],
   ["the model is asked after a hard breach", C, "if breach != 0:", "if breach > 63:"],
   ["a round is decided twice", C, `if key in self.rulings:\n            raise gl.vm.UserError("ALREADY_DECIDED")`, "pass"],
   ["an accepted cap is still judged", C, "if int(guardian.caseLive(number)) != 1:", "if False:"],
-  ["the page can close its fence", C, `.replace("<<<", "").replace(">>>", "")`, ""],
+  ["the page can write a marker", C, `re.sub(r"[<>]{2,}", " ", plain(text))`, "plain(text)"],
   ["part of an address is enough", C, `r"(?<![0-9a-z])0x" + digits + r"(?![0-9a-z])"`, "digits"],
 ];
 
@@ -66,7 +78,7 @@ for (const [name, file, from, to] of MUTANTS) {
     result = run("python3", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], { COURT_FILE: path.join(tmp, C) });
   } else {
     fs.writeFileSync(path.join(tmp, "own.json"), JSON.stringify(compileUnit(OWN_UNIT, { [`contracts/${file}`]: broken })));
-    result = run("node", ["--test", "tests/evm/capwarden.test.mjs"], { MUTANT: path.join(tmp, "own.json") });
+    result = run("node", ["--test", "--test-concurrency=1", "tests/evm/capwarden.test.mjs", "tests/evm/review.test.mjs"], { MUTANT: path.join(tmp, "own.json") });
   }
   const caught = result.status !== 0;
   if (!caught) survived++;

@@ -14,10 +14,10 @@ const { outputFiles: [lib] } = await esbuild.build({
 });
 const pick = (abi, names) => abi.filter((f) => f.type === "error" || names.includes(f.name));
 const abis = {
-  guardian: pick(built.guardian.abi, ["court", "publishMandate", "previewCap", "openCase", "closeCase", "getCase", "listCases", "listVaults", "mandateCount", "getMandate", "seat", "accounting", "versionFor", "hardBreach"]),
-  vault: pick(built.vault.abi, ["MORPHO", "owner", "curator", "guardian", "timelock", "pendingCap", "config", "name", "symbol", "asset", "totalAssets", "balanceOf", "allowance", "approve", "convertToAssets", "redeem", "maxRedeem", "SubmitCap"]),
+  guardian: pick(built.guardian.abi, ["court", "publishMandate", "previewCap", "openCase", "closeCase", "getCase", "listCases", "listVaults", "mandateCount", "getMandate", "seat", "accounting", "versionFor", "hardBreach", "pendingRulings"]),
+  vault: pick(built.vault.abi, ["MORPHO", "owner", "curator", "guardian", "timelock", "pendingCap", "config", "name", "symbol", "asset", "totalAssets", "balanceOf", "allowance", "approve", "convertToAssets", "convertToShares", "redeem", "maxRedeem", "SubmitCap"]),
   morpho: pick(built.morpho.abi, ["idToMarketParams"]),
-  token: pick(built.token.abi, ["symbol", "balanceOf", "allowance", "approve", "mint"]),
+  token: pick(built.token.abi, ["symbol", "decimals", "balanceOf", "allowance", "approve", "mint"]),
   entry: pick(built.entry.abi, ["isWarded", "deposit", "setExitOrder", "cancelExitOrder", "exitFor", "exitOrders"]),
 };
 const put = (html, mark, body) => html.replace(new RegExp(`(<!-- ${mark} -->)[\\s\\S]*?(<!-- /${mark} -->)`), (_, a, b) => `${a}\n${body}\n${b}`);

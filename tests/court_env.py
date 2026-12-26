@@ -30,6 +30,9 @@ def page_of(prompt):
 def reader(rules):
     """A model stand-in: the first rule whose key is on the page decides."""
     def run(prompt):
+        if "<<<QUOTE\n" in prompt:
+            quote = prompt.split("<<<QUOTE\n", 1)[1].split("\nQUOTE>>>", 1)[0]
+            return {"supports": any(quote == q for _, q in rules.values())}
         page = page_of(prompt)
         for key, (verdict, quote) in rules.items():
             if key in page:

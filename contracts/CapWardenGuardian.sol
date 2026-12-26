@@ -85,6 +85,8 @@ contract CapWardenGuardian {
     mapping(uint256 => string) private identityUrls;
     mapping(uint256 => string) private classUrls;
     mapping(State => uint256) private stateCount;
+    /// @dev Rulings of each kind for one submission. They only grow, so a new round cannot hide a warning.
+    mapping(bytes32 => mapping(uint256 => uint256)) private rulingsOf;
 
     event CourtSet(address indexed court);
     event MandatePublished(address indexed vault, uint256 version, uint256 bindsAfter);
@@ -171,6 +173,8 @@ contract CapWardenGuardian {
                 || m.bannedCollateral.length > MAX_LIST || m.standIns.length > MAX_LIST || m.hosts.length > MAX_HOSTS
                 || classBytes > MAX_CLASS_BYTES || (classBytes == 0) != (m.hosts.length == 0)
         ) revert BadMandate();
+        // The court reads this text as strict UTF-8. Plain ASCII also leaves no room for hidden characters.
+        if (!_printable(bytes(m.collateralClass))) revert BadMandate();
         for (uint256 i; i < m.hosts.length; ++i) {
             if (!_validHost(bytes(m.hosts[i]))) revert BadHost();
         }
@@ -229,6 +233,7 @@ contract CapWardenGuardian {
 
     /* CASES */
 
+    /// @notice One trailing slash is ignored, because a link with and without it opens the same page.
     function caseIdOf(
         address vault,
         bytes32 marketId,
@@ -237,7 +242,9 @@ contract CapWardenGuardian {
         string memory identityUrl,
         string memory classUrl
     ) public pure returns (uint256) {
-        return uint256(keccak256(abi.encode(vault, marketId, cap, validAt, identityUrl, classUrl)));
+        return uint256(
+            keccak256(abi.encode(vault, marketId, cap, validAt, _withoutSlash(identityUrl), _withoutSlash(classUrl)))
+        );
     }
 
     /// @notice Opens a case for the cap that is pending right now. Anyone may call this.
@@ -309,6 +316,7 @@ contract CapWardenGuardian {
         }
         c.outcome = uint8(outcome);
         c.ruledAt = uint64(block.timestamp);
+        rulingsOf[_submission(c.vault, c.marketId, c.cap, c.validAt)][outcome] += 1;
         emit Ruled(caseId, round, outcome, breach);
         if (outcome == CLEARED) {
             _move(c, State.Cleared);
@@ -412,7 +420,8 @@ contract CapWardenGuardian {
         return symbolOf(_market(c.vault, c.marketId).collateralToken);
     }
 
-    /// @notice A token symbol, or an empty string if the token has none. A hostile token cannot make this revert.
+    /// @notice A token symbol, or an empty string if the token has none that is short, printable ASCII. A hostile token
+    /// cannot make this revert, and cannot return text that the court is unable to decode.
     function symbolOf(address token) public view returns (string memory) {
         bytes memory out = new bytes(SYMBOL_BYTES);
         bytes memory input = hex"95d89b41";
@@ -441,7 +450,7 @@ contract CapWardenGuardian {
         for (uint256 i; i < length; ++i) {
             symbol[i] = out[start + i];
         }
-        return string(symbol);
+        return _printable(symbol) ? string(symbol) : "";
     }
 
     /* VIEWS FOR PAGES AND KEEPERS */
@@ -455,6 +464,18 @@ contract CapWardenGuardian {
         identityUrl = identityUrls[caseId];
         classUrl = classUrls[caseId];
         live = c.vault != address(0) && _isLive(cases[caseId]);
+    }
+
+    /// @notice What the court has said about the cap that is pending now, whatever happened to its cases since.
+    function pendingRulings(address vault, bytes32 marketId)
+        external
+        view
+        returns (uint256 cap, uint256 validAt, uint256 cleared, uint256 unclear)
+    {
+        (cap, validAt) = IMorphoVault(vault).pendingCap(marketId);
+        bytes32 key = _submission(vault, marketId, cap, validAt);
+        cleared = rulingsOf[key][CLEARED];
+        unclear = rulingsOf[key][UNCLEAR];
     }
 
     /// @notice Newest first, at most MAX_PAGE at a time.
@@ -528,6 +549,27 @@ contract CapWardenGuardian {
 
     /* INTERNAL HELPERS */
 
+    function _submission(address vault, bytes32 marketId, uint256 cap, uint256 validAt) private pure returns (bytes32) {
+        return keccak256(abi.encode(vault, marketId, cap, validAt));
+    }
+
+    function _withoutSlash(string memory url) private pure returns (string memory) {
+        bytes memory u = bytes(url);
+        if (u.length == 0 || u[u.length - 1] != "/") return url;
+        bytes memory out = new bytes(u.length - 1);
+        for (uint256 i; i < out.length; ++i) {
+            out[i] = u[i];
+        }
+        return string(out);
+    }
+
+    function _printable(bytes memory text) private pure returns (bool) {
+        for (uint256 i; i < text.length; ++i) {
+            if (text[i] < 0x20 || text[i] > 0x7e) return false;
+        }
+        return true;
+    }
+
     function _market(address vault, bytes32 marketId) private view returns (MarketParams memory p) {
         p = IMorphoReader(IMorphoVault(vault).MORPHO()).idToMarketParams(marketId);
         if (p.loanToken == address(0)) revert UnknownMarket();
@@ -551,28 +593,25 @@ contract CapWardenGuardian {
         if (size > MAX_PAGE) size = MAX_PAGE;
     }
 
-    /// @dev Lower-case letters, digits, dots and hyphens; two labels or more; no empty label; not an IP address.
+    /// @dev Lower-case letters, digits, dots and hyphens; two labels or more; no empty label. The last label starts with
+    /// a letter and has two characters or more, so neither a decimal nor a hexadecimal IP address passes.
     function _validHost(bytes calldata h) private pure returns (bool) {
         if (h.length < 4 || h.length > 100) return false;
         uint256 labels = 1;
         uint256 labelStart;
-        bool lastHasLetter;
         for (uint256 i; i < h.length; ++i) {
             bytes1 ch = h[i];
             if (ch == ".") {
                 if (i == labelStart || h[i - 1] == "-") return false;
                 ++labels;
                 labelStart = i + 1;
-                lastHasLetter = false;
-            } else if (ch >= "a" && ch <= "z") {
-                lastHasLetter = true;
             } else if (ch == "-") {
                 if (i == labelStart) return false;
-            } else if (ch < "0" || ch > "9") {
+            } else if ((ch < "a" || ch > "z") && (ch < "0" || ch > "9")) {
                 return false;
             }
         }
-        return labels > 1 && labelStart < h.length && h[h.length - 1] != "-" && lastHasLetter;
+        return labels > 1 && labelStart + 1 < h.length && h[labelStart] >= "a" && h[h.length - 1] != "-";
     }
 
     function _sameAllowedHost(string[] storage hosts, bytes calldata a, bytes calldata b) private view returns (bool) {
@@ -584,15 +623,17 @@ contract CapWardenGuardian {
         return false;
     }
 
-    /// @dev Printable ASCII only, without the characters that could hide user info, a query or another path.
+    /// @dev Printable ASCII only, without the characters that could hide user info, a query or another path. Empty and
+    /// dotted path segments are refused, so a page does not get a second spelling.
     function _plainUrl(bytes calldata u) private pure returns (bool) {
         if (u.length > MAX_URL_BYTES) return false;
         for (uint256 i; i < u.length; ++i) {
             bytes1 ch = u[i];
             bool ok = (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9") || ch == "-"
-                || ch == "_" || ch == "." || ch == "/" || ch == ":" || ch == "~";
+                || ch == "_" || ch == "." || ch == "/" || ch == "~" || (ch == ":" && i == 5);
             if (!ok) return false;
-            if (ch == "." && i != 0 && u[i - 1] == ".") return false;
+            if (ch == "." && i != 0 && (u[i - 1] == "." || u[i - 1] == "/")) return false;
+            if (ch == "/" && i > 7 && u[i - 1] == "/") return false;
         }
         return true;
     }

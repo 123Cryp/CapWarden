@@ -2,6 +2,7 @@ import { VAULT_EVENTS, breachText } from "../scripts/stack.mjs";
 import { caseHex, same } from "../scripts/net.mjs";
 
 const OPEN = 1;
+const STALE = 5;
 const PAGE = 50n;
 
 /**
@@ -9,8 +10,8 @@ const PAGE = 50n;
  * All progress is read from chain, so a restart resumes and any number of keepers can run at once.
  */
 export class CapWardenKeeper {
-  constructor({ pub, guardian, vaultAbi, court, send, evidence, fromBlock, state = {}, resendAfter = 5400, maxDecisions = 10, maxForeign = 3, maxCases = 200, skip = [], now, log = () => {} }) {
-    Object.assign(this, { pub, guardian, vaultAbi, court, send, evidence, fromBlock, state, resendAfter, maxDecisions, maxForeign, maxCases, skip, log });
+  constructor({ pub, guardian, vaultAbi, court, send, evidence, fromBlock, state = {}, resendAfter = 5400, maxDecisions = 10, maxForeign = 3, maxCloses = 5, maxCases = 200, skip = [], now, log = () => {} }) {
+    Object.assign(this, { pub, guardian, vaultAbi, court, send, evidence, fromBlock, state, resendAfter, maxDecisions, maxForeign, maxCloses, maxCases, skip, log });
     this.now = now ?? (() => Math.floor(Date.now() / 1000));
     this.state.rulings ??= {};
     this.state.markets ??= {};
@@ -89,10 +90,11 @@ export class CapWardenKeeper {
     const ids = new Set([...this.own.keys(), ...(await this.pages("listCases", this.maxCases))]);
     for (const id of ids) {
       const [c, , , live] = await this.read("getCase", [id]);
-      if (c.state === OPEN && !this.skip.includes(c.marketId)) cases.push({ id, live, own: this.own.has(id), ...c });
+      if (c.state === OPEN && !this.skip.includes(c.marketId)) cases.push({ id, live, own: this.own.has(id) && c.round === 1, ...c });
     }
     // Anyone can open cases with useless pages. Those wait behind the evidence this keeper knows, and only a few of
-    // them are paid for in one run, so a flood cannot starve a real case. Within each group the most urgent cap is first.
+    // them are paid for in one run, so a flood cannot starve a real case. Further rounds of its
+    // own cases count as others' cases too, because anyone can ask for them. The most urgent cap is first in each group.
     cases.sort((a, b) => Number(b.own) - Number(a.own) || Number(a.validAt - b.validAt));
     let budget = this.maxDecisions;
     for (const c of cases) {
@@ -118,7 +120,8 @@ export class CapWardenKeeper {
         for (const [identityUrl, classUrl] of pairs) {
           const id = await this.read("caseIdOf", [vault, marketId, cap, validAt, identityUrl, classUrl]);
           this.own.set(id, true);
-          if (Number(await this.read("caseState", [id])) !== 0) continue;
+          // A case that anyone closed while its cap is still pending was never ruled, so it is opened again.
+          if (![0, STALE].includes(Number(await this.read("caseState", [id])))) continue;
           await this.send({ ...this.guardian, functionName: "openCase", args: [vault, marketId, identityUrl, classUrl] });
           opened++;
         }
@@ -130,6 +133,8 @@ export class CapWardenKeeper {
 
   async advance(c, mayDecide) {
     if (!c.live) {
+      // Tidying up helps nobody but the statistics, so it must not become a bill that a stranger can run up.
+      if (this.maxCloses-- <= 0) return "left-alone";
       await this.send({ ...this.guardian, functionName: "closeCase", args: [c.id] });
       return "closed";
     }

@@ -30,6 +30,7 @@ interface IMorphoVault {
     function balanceOf(address account) external view returns (uint256);
     function allowance(address owner, address spender) external view returns (uint256);
     function maxRedeem(address owner) external view returns (uint256);
+    function convertToAssets(uint256 shares) external view returns (uint256);
     function deposit(uint256 assets, address receiver) external returns (uint256 shares);
     function redeem(uint256 shares, address receiver, address owner) external returns (uint256 assets);
 }
