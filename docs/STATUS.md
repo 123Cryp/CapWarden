@@ -2,7 +2,7 @@
 
 ## Offline
 
-Findings 19 to 21 in `REVIEW.md` were fixed after commit `4c47317`. On a local EVM all tests passed with these fixes, and the new deliberate break was caught. The full set of breaks and the run on anvil are left to the Tests workflow.
+Findings 19 to 21 in `REVIEW.md` were fixed after commit `4c47317`. On a local EVM all tests passed with these fixes, and the new deliberate break was caught. The Tests workflow then ran everything on Foundry's anvil, see below.
 
 | Part | State |
 |---|---|
@@ -16,7 +16,7 @@ Findings 19 to 21 in `REVIEW.md` were fixed after commit `4c47317`. On a local E
 | 61 third-party files against their original git commits | Identical |
 | Page at 320, 390, 480, 720, 1024 and 1440 px, light and dark, against a local chain | No overflow, no control under 36 px |
 
-The Tests workflow passed at commit `ae23c27`, with the npm compilers and Foundry's anvil: the court tests, all EVM tests, the page tests and the 52 breaks. The same tests had passed before on a local EVM built from the ethereumjs sources with native solc.
+The Tests workflow passed at commit `396f01f`, with the npm compilers and Foundry's anvil: 219 court tests, 67 EVM tests, 3 page tests and all 53 breaks. The same tests had passed before on a local EVM built from the ethereumjs sources with native solc.
 
 The first run of that workflow found a bug that the offline tests had missed. The page encoded reads from the court in the format of an older genlayer-js, so it would not have shown the court's reasons. Commit `ae23c27` fixes it.
 
@@ -24,7 +24,7 @@ The first run of that workflow found a bug that the offline tests had missed. Th
 
 | Part | State |
 |---|---|
-| 0 Preflight on Bradbury and Clarke: Morpho Blue, the IRM, the 24,400 byte vault factory and a vault can be created in a simulated call, the court loads in the live GenVM, GenVM reads a number from an EVM contract, and the ruling message has the encoding the guardian expects | Passed at commit `e0da4d8`. Nothing was sent |
+| 0 Preflight on Bradbury and Clarke: Morpho Blue, the IRM, the 24,400 byte vault factory and a vault can be created in a simulated call, the court loads in the live GenVM, GenVM reads a number from an EVM contract, and the ruling message has the encoding the guardian expects | Passed at commit `396f01f`. Nothing was sent |
 | Deployment to GenLayer testnet | Not run yet |
 | Live proof and `results/proof.json` | Not run yet |
 | Page against the live network, including reads from the GenLayer node in a browser | Not run yet |
