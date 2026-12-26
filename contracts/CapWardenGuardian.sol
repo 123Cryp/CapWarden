@@ -249,7 +249,8 @@ contract CapWardenGuardian {
 
     /// @notice Opens a case for the cap that is pending right now. Anyone may call this.
     /// @dev Each pair of evidence pages is its own case, so nobody can use up another person's evidence.
-    /// Opening an open case again changes nothing. An unclear or stale case can be opened for another round.
+    /// Opening an open case again changes nothing. An unclear or stale case can be opened for another round,
+    /// and so can a vetoed one if the very same cap was submitted again.
     /// @param identityUrl The issuer page that shows the collateral's address. Empty if no evidence is needed.
     /// @param classUrl The page of the same issuer that says what the collateral is.
     function openCase(address vault, bytes32 marketId, string calldata identityUrl, string calldata classUrl)
@@ -275,7 +276,9 @@ contract CapWardenGuardian {
         caseId = caseIdOf(vault, marketId, cap, validAt, identityUrl, classUrl);
         Case storage c = cases[caseId];
         if (c.state == State.Open) return caseId;
-        if (c.state == State.Cleared || c.state == State.Vetoed) revert AlreadyRuled();
+        // A vetoed cap that is pending again was submitted again. With a shorter timelock the repeat can reach the same
+        // `validAt` and so the same case, which must stay open to a second veto.
+        if (c.state == State.Cleared) revert AlreadyRuled();
         if (c.state == State.None) {
             c.vault = vault;
             c.marketId = marketId;

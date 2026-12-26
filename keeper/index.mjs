@@ -2,20 +2,26 @@ import { VAULT_EVENTS, breachText } from "../scripts/stack.mjs";
 import { caseHex, same } from "../scripts/net.mjs";
 
 const OPEN = 1;
+const VETOED = 2;
+const UNCLEAR = 4;
 const STALE = 5;
+const VETO_SOFT = 2;
 const PAGE = 50n;
 
 /**
  * Finds pending caps and carries each case to its end: open, decide, wait for finality, resend if the message got lost.
- * All progress is read from chain, so a restart resumes and any number of keepers can run at once.
+ * Progress is read from chain, so a restart resumes and any number of keepers can run at once. Only the count and the
+ * time of its own second looks are kept in `state`. Losing it costs a few more rulings and nothing else.
  */
 export class CapWardenKeeper {
-  constructor({ pub, guardian, vaultAbi, court, send, evidence, fromBlock, state = {}, resendAfter = 5400, maxDecisions = 10, maxForeign = 3, maxCloses = 5, maxCases = 200, skip = [], now, log = () => {} }) {
-    Object.assign(this, { pub, guardian, vaultAbi, court, send, evidence, fromBlock, state, resendAfter, maxDecisions, maxForeign, maxCloses, maxCases, skip, log });
+  constructor({ pub, guardian, vaultAbi, court, send, evidence, fromBlock, state = {}, resendAfter = 5400, maxDecisions = 10, maxForeign = 3, maxCloses = 5, maxCases = 200, maxRetries = 2, retryAfter = 3600, skip = [], now, log = () => {} }) {
+    Object.assign(this, { pub, guardian, vaultAbi, court, send, evidence, fromBlock, state, resendAfter, maxDecisions, maxForeign, maxCloses, maxCases, maxRetries, retryAfter, skip, log });
     this.now = now ?? (() => Math.floor(Date.now() / 1000));
     this.state.rulings ??= {};
     this.state.markets ??= {};
     this.state.scanned ??= {};
+    this.state.retries ??= {};
+    this.state.decided ??= {};
     this.own = new Map();
   }
 
@@ -68,7 +74,7 @@ export class CapWardenKeeper {
     const token = (standIn?.issuerAddress ?? market[1]).toLowerCase();
     const listed = (pair) => mandate.hosts.includes(new URL(pair[0]).host) && new URL(pair[0]).host === new URL(pair[1]).host;
     const known = (this.evidence.tokens[token] ?? []).filter(listed);
-    return known.length ? known : mandate.hosts.map((h) => this.evidence.hosts[h]).filter(Boolean).filter(listed);
+    return { confirmed: known.length > 0, pairs: known.length ? known : mandate.hosts.map((h) => this.evidence.hosts[h]).filter(Boolean).filter(listed) };
   }
 
   async tick() {
@@ -90,11 +96,16 @@ export class CapWardenKeeper {
     const ids = new Set([...this.own.keys(), ...(await this.pages("listCases", this.maxCases))]);
     for (const id of ids) {
       const [c, , , live] = await this.read("getCase", [id]);
-      if (c.state === OPEN && !this.skip.includes(c.marketId)) cases.push({ id, live, own: this.own.has(id) && c.round === 1, ...c });
+      if (c.state !== OPEN || this.skip.includes(c.marketId)) continue;
+      // The last outcome stays on a case until the next ruling, so a soft veto here means a cap that came back.
+      const first = this.own.has(id) && (c.round === 1 || c.breach !== 0 || c.outcome === VETO_SOFT);
+      const retry = !first && this.own.get(id) === true && this.retriesLeft(id);
+      cases.push({ id, live, own: first || retry, retry, ...c });
     }
     // Anyone can open cases with useless pages. Those wait behind the evidence this keeper knows, and only a few of
     // them are paid for in one run, so a flood cannot starve a real case. Further rounds of its
-    // own cases count as others' cases too, because anyone can ask for them. The most urgent cap is first in each group.
+    // own cases count as others' cases too, because anyone can ask for them. The exception is a second look that the
+    // keeper wants itself: it does not matter who opened that round. The most urgent cap is first in each group.
     cases.sort((a, b) => Number(b.own) - Number(a.own) || Number(a.validAt - b.validAt));
     let budget = this.maxDecisions;
     for (const c of cases) {
@@ -114,14 +125,19 @@ export class CapWardenKeeper {
         const version = await this.read("versionFor", [vault, validAt]);
         const [breach, idle] = await this.read("hardBreach", [vault, version, marketId, cap]);
         const mandate = await this.read("getMandate", [vault, version]);
-        const pairs = breach || idle || !mandate.collateralClass ? [["", ""]] : await this.evidenceFor(vault, version, marketId);
+        const { confirmed, pairs } = breach || idle || !mandate.collateralClass ? { confirmed: false, pairs: [["", ""]] } : await this.evidenceFor(vault, version, marketId);
         if (!pairs.length) throw new Error("No evidence pages are known for the hosts of this mandate");
         let opened = 0;
         for (const [identityUrl, classUrl] of pairs) {
           const id = await this.read("caseIdOf", [vault, marketId, cap, validAt, identityUrl, classUrl]);
-          this.own.set(id, true);
+          this.own.set(id, confirmed);
+          const state = Number(await this.read("caseState", [id]));
+          // A maintenance or bot-check page reads as "not proven". For a token whose issuer pages are known, that is
+          // worth a few more rounds before a cap goes through with a warning only.
+          const again = state === VETOED || (state === UNCLEAR && confirmed && await this.mayRetry(id));
           // A case that anyone closed while its cap is still pending was never ruled, so it is opened again.
-          if (![0, STALE].includes(Number(await this.read("caseState", [id])))) continue;
+          // A vetoed case whose cap is pending means that the very same cap was submitted again.
+          if (![0, STALE].includes(state) && !again) continue;
           await this.send({ ...this.guardian, functionName: "openCase", args: [vault, marketId, identityUrl, classUrl] });
           opened++;
         }
@@ -129,6 +145,21 @@ export class CapWardenKeeper {
       });
     }
     return null;
+  }
+
+  retriesLeft(id) {
+    return (this.state.retries[id] ?? 0) < this.maxRetries;
+  }
+
+  /** Counted from this keeper's own last look, so nobody can shorten the wait or start it again from outside. */
+  due(id, since) {
+    return this.now() - (this.state.decided[id] ?? Number(since)) >= this.retryAfter;
+  }
+
+  async mayRetry(id) {
+    if (!this.retriesLeft(id)) return false;
+    const [c] = await this.read("getCase", [id]);
+    return this.due(id, c.ruledAt);
   }
 
   async advance(c, mayDecide) {
@@ -147,9 +178,11 @@ export class CapWardenKeeper {
       this.state.rulings[key] = this.now();
       return "resent";
     }
+    if (c.retry && !this.due(c.id, c.openedAt)) return "left-alone";
     if (!mayDecide()) return c.own ? "queued" : "left-alone";
     await this.court.decide(id);
-    this.state.rulings[key] = this.now();
+    this.state.decided[c.id] = this.state.rulings[key] = this.now();
+    if (c.retry) this.state.retries[c.id] = (this.state.retries[c.id] ?? 0) + 1;
     return "decided";
   }
 }

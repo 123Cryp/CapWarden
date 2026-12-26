@@ -255,3 +255,100 @@ test("the proof and the verifier see every case, also after a flood", async () =
   const { allCases } = await import("../../scripts/proof.mjs");
   assert.equal((await allCases((name, args) => w.read(w.guardian, name, args))).length, 53);
 });
+
+test("finding 19: a vetoed cap submitted again with the same validAt can be vetoed again", async () => {
+  const v = await createVault(w.pub, w.owner, w.built, w.at.factory, w.at.weth, { timelock: 3n * DAY, salt: toHex(190, { size: 32 }) });
+  const vault = w.vaultAt(v.address);
+  await w.run(w.owner, w.guardian, "publishMandate", [v.address, w.mandate()]);
+  await w.run(w.owner, vault, "submitGuardian", [w.guardian.address]);
+  await w.run(w.owner, vault, "submitTimelock", [DAY]);
+  await w.pass(DAY + 60n);
+  await w.run(w.owner, vault, "submitCap", [w.markets.highLltv, CAP]);
+  const { validAt } = await w.pending("highLltv", vault);
+  const keeper = keeperOf(w.localCourt());
+  await keeper.tick();
+  assert.equal((await w.pending("highLltv", vault)).validAt, 0n, "the first veto");
+  await w.pass(2n * DAY - 60n);
+  await w.run(w.owner, vault, "acceptTimelock");
+  await w.chain.setNextBlockTimestamp({ timestamp: validAt - DAY });
+  await w.run(w.owner, vault, "submitCap", [w.markets.highLltv, CAP]);
+  assert.deepEqual(await w.pending("highLltv", vault), { value: CAP, validAt }, "the same cap to the second");
+  await keeper.tick();
+  assert.equal((await w.pending("highLltv", vault)).validAt, 0n, "the second veto");
+  assert.equal((await w.balanced()).balanced, true);
+});
+
+test("finding 20: a maintenance page does not use up the only ruling on a known token", async () => {
+  await w.submit("wrongClass");
+  let clock = Number((await w.pub.getBlock()).timestamp);
+  const down = "<title>Down for maintenance</title>";
+  const court = w.localCourt({ pages: { [ETHENA[0]]: down, [ETHENA[1]]: down } });
+  const keeper = keeperOf(court, { now: () => clock });
+  await keeper.tick();
+  assert.equal(court.rulings.size, 1);
+  await keeper.tick();
+  assert.equal(court.rulings.size, 1, "not again at once");
+  court.pages = PAGES;
+  clock += 3700;
+  await keeper.tick();
+  assert.equal((await w.pending("wrongClass")).validAt, 0n);
+});
+
+test("finding 20: retries end, and an imitation token gets none", async () => {
+  await w.submit("wrongClass");
+  await w.submit("imitation");
+  let clock = Number((await w.pub.getBlock()).timestamp);
+  const court = w.localCourt({ pages: Object.fromEntries(Object.keys(PAGES).map((u) => [u, "Down for maintenance"])) });
+  const state = {};
+  for (let i = 0; i < 6; i++) {
+    await keeperOf(court, { state, now: () => clock }).tick();
+    clock += 3700;
+    await w.pass(3700n);
+  }
+  const rounds = [...court.rulings.values()].map((r) => `${r.ruling.symbol}:${r.ruling.round}`);
+  const { value, validAt } = await w.pending("wrongClass");
+  const id = await w.read(w.guardian, "caseIdOf", [w.vault.address, w.ids.wrongClass, value, validAt, ...ETHENA]);
+  assert.equal((await w.caseOf(id)).round, 3);
+  assert.equal(rounds.filter((r) => r.endsWith(":2")).length, 1, "only the known token was asked again");
+});
+
+test("finding 21: a stranger cannot keep the keeper from its own second look", async () => {
+  await w.submit("imitation");
+  await w.pass(60n);
+  await w.submit("wrongClass");
+  for (let i = 0; i < 25; i++) await w.open("imitation", [`https://docs.lido.fi/${i}`, LIDO[1]], { who: w.curator });
+  let clock = Number((await w.pub.getBlock()).timestamp);
+  const down = "<title>Down for maintenance</title>";
+  const court = w.localCourt({ pages: { ...PAGES, [ETHENA[0]]: down, [ETHENA[1]]: down } });
+  const state = {};
+  const hourly = async () => { await keeperOf(court, { state, now: () => clock }).tick(); clock += 3700; await w.pass(3700n); };
+  await hourly();
+  // The curator asks for the next round, so the case looks like a stranger's, and never sends it to the court.
+  await w.open("wrongClass", ETHENA, { who: w.curator });
+  court.pages = PAGES;
+  for (let i = 0; i < 4; i++) await hourly();
+  assert.equal((await w.pending("wrongClass")).validAt, 0n);
+});
+
+test("finding 19: the page says that a vetoed cap came back, and a soft veto works twice", async () => {
+  const v = await createVault(w.pub, w.owner, w.built, w.at.factory, w.at.weth, { timelock: 3n * DAY, salt: toHex(191, { size: 32 }) });
+  const vault = w.vaultAt(v.address);
+  await w.run(w.owner, w.guardian, "publishMandate", [v.address, w.mandate()]);
+  await w.run(w.owner, vault, "submitGuardian", [w.guardian.address]);
+  await w.run(w.owner, vault, "submitTimelock", [DAY]);
+  await w.pass(DAY + 60n);
+  await w.run(w.owner, vault, "submitCap", [w.markets.wrongClass, CAP]);
+  const { validAt } = await w.pending("wrongClass", vault);
+  const court = w.localCourt();
+  await keeperOf(court).tick();
+  assert.equal((await w.pending("wrongClass", vault)).validAt, 0n, "the first veto");
+  await w.pass(2n * DAY - 60n);
+  await w.run(w.owner, vault, "acceptTimelock");
+  await w.chain.setNextBlockTimestamp({ timestamp: validAt - DAY });
+  await w.run(w.owner, vault, "submitCap", [w.markets.wrongClass, CAP]);
+  const p = await page({ deployment: { guardian: w.guardian.address, vault: v.address, entry: w.entry.address, fromBlock: "0", markets: w.ids } });
+  assert.match(p.VIEWS.vault(), /Vetoed, submitted again/);
+  // No budget for strangers' cases: a cap that came back must not need any.
+  await keeperOf(court, { maxForeign: 0 }).tick();
+  assert.equal((await w.pending("wrongClass", vault)).validAt, 0n, "the second veto");
+});

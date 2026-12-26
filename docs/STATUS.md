@@ -2,15 +2,17 @@
 
 ## Offline
 
+Findings 19 to 21 in `REVIEW.md` were fixed after commit `4c47317`. On a local EVM all tests passed with these fixes, and the new deliberate break was caught. The full set of breaks and the run on anvil are left to the Tests workflow.
+
 | Part | State |
 |---|---|
 | Court logic: 219 tests on an offline stand-in for the GenLayer SDK | Passing |
 | Guardian, consumer and keeper: 40 tests against the unmodified Morpho Blue, AdaptiveCurveIrm and Vault V1.1 bytecode on a local EVM | Passing |
-| Regression tests of the review in `REVIEW.md`: 17 on the local EVM, and 9 of the court tests above. The tests of all 18 findings were also run on the reviewed commit and failed there | Passing |
+| Regression tests of the review in `REVIEW.md`: 22 on the local EVM, and 9 of the court tests above. The tests of findings 1 to 20 were also run on the commit they were found in and failed there; the test of finding 21 fails on the first version of fix 20 | Passing |
 | Random sequences: 3 seeds of 250 steps with real vault deposits, checked after every step | Passing |
 | The steps of the live proof, including restarts and a late ruling, on a local EVM with the real court code | Passing |
 | Page: encoder against the SDK's source, ABIs against the compiled contracts | Passing |
-| 52 deliberate breaks | All caught |
+| 53 deliberate breaks | All caught |
 | 61 third-party files against their original git commits | Identical |
 | Page at 320, 390, 480, 720, 1024 and 1440 px, light and dark, against a local chain | No overflow, no control under 36 px |
 

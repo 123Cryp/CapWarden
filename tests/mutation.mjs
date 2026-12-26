@@ -38,6 +38,7 @@ const MUTANTS = [
   ["raw symbol bytes reach the court", G, `return _printable(symbol) ? string(symbol) : "";`, "return string(symbol);"],
   ["any class text is accepted", G, "if (!_printable(bytes(m.collateralClass))) revert BadMandate();", ""],
   ["a warning is not remembered", G, "rulingsOf[_submission(c.vault, c.marketId, c.cap, c.validAt)][outcome] += 1;", ""],
+  ["a vetoed cap cannot be judged again", G, "if (c.state == State.Cleared) revert AlreadyRuled();", "if (c.state == State.Cleared || c.state == State.Vetoed) revert AlreadyRuled();"],
   ["dust keeps an exit order alive", E, "if (v.convertToAssets(v.balanceOf(user)) <= 1)", "if (v.balanceOf(user) == 0)"],
   ["an old order survives a new deposit", E, "if (old.active && !isWarded(vault, old.minTimelock, old.mandates)) {", "if (false) {"],
   ["exit pays the caller", E, "v.redeem(shares, user, user)", "v.redeem(shares, msg.sender, user)"],

@@ -169,8 +169,8 @@ const local=/^http:\/\/127\.0\.0\.1:\d+$/.test(Q.get("rpc")||"")&&["127.0.0.1","
 const NET={rpc:local?Q.get("rpc"):"https://rpc.testnet-chain.genlayer.com",id:local?31337:4221,scan:"https://scan.testnet-chain.genlayer.com",node:{bradbury:"https://rpc.bradbury.genlayer.com",clarke:"https://rpc.clarke.genlayer.com"}};
 const STATE=["None","Open","Vetoed","Cleared","Unclear","Stale"];
 // Colored by what a state means for a depositor. A veto is the system doing its job, so it is not red.
-const TONE={Open:"info",Vetoed:"sig",Cleared:"ok",Unclear:"warn",Stale:"ink3"};
-const WHAT={Open:"Waiting for the court",Vetoed:"Cap revoked",Cleared:"Fits the mandate",Unclear:"Warning: not proven",Stale:"Cap changed, no effect"};
+const TONE={Open:"info",Vetoed:"sig",Cleared:"ok",Unclear:"warn",Stale:"ink3",Again:"bad"};
+const WHAT={Open:"Waiting for the court",Vetoed:"Cap revoked",Cleared:"Fits the mandate",Unclear:"Warning: not proven",Stale:"Cap changed, no effect",Again:"Vetoed, submitted again"};
 const BREACH=[[1,"LLTV"],[2,"Oracle"],[4,"Interest model"],[8,"Cap size"],[16,"Banned list"],[32,"Allowed list"]];
 const REASON={PAGE_TOO_LONG:"The page is too long to be read whole, so it was not ruled on",LINK_NAMES_THE_ADDRESS:"The link itself contains the address, so the page proves nothing",ISSUER_PAGE_SAYS_SO:"The issuer's own page says so",HARD_RULE_BROKEN:"A hard rule is broken, so no model was asked",NO_SOFT_RULE_APPLIES:"No plain-language rule applies to this cap",ADDRESS_NOT_ON_ISSUER_PAGE:"The issuer's page does not show this token's address",SYMBOL_NOT_ON_CLASS_PAGE:"The page does not mention this token",PAGE_DOES_NOT_SAY:"The page does not say what the token is",EVIDENCE_NOT_ALLOWED:"The pages are not on a listed host",UNREADABLE_SYMBOL:"The token has no readable symbol",NO_TOKEN_ADDRESS:"The market has no token to check"};
 const PAGES={"docs.lido.fi":["https://docs.lido.fi/deployed-contracts/","https://docs.lido.fi/guides/lido-tokens-integration-guide"],"docs.ethena.fi":["https://docs.ethena.fi/technical-design/key-addresses","https://docs.ethena.fi/"]};
@@ -327,7 +327,7 @@ function race(m){
 }
 function capCard(m){
   const cs=S.cases.filter((c)=>c.live&&same(c.marketId,m.id)&&same(c.vault,S.vault.address));
-  const top=m.cleared?{name:"Cleared"}:m.unclear?{name:"Unclear"}:cs.length?{name:"Open"}:null;
+  const top=m.cleared?{name:"Cleared"}:m.unclear?{name:"Unclear"}:cs.some((c)=>c.name==="Open")?{name:"Open"}:cs.some((c)=>c.name==="Vetoed")?{name:"Again"}:null;
   return `<article class="card item" style="--edge:var(--${top?TONE[top.name]:"line"})"><div class="between"><h3>${esc(label(m))}</h3>${top?chip(WHAT[top.name],TONE[top.name]):chip("No case yet","ink3")}</div><p style="font-size:19px;font-weight:600;margin-top:4px">${amount(m.cap)} ${esc(S.loan)}</p><p class="small muted">Takes effect ${day(m.validAt)} · collateral ${m.collateral===ZERO?"none":link(m.collateral)}</p>${race(m)}<div class="row" style="margin-top:10px"><button class="btn" data-open="${m.id}">${cs.length?"Add evidence":"Open a case"}</button>${cs.length?`<button class="btn" data-go="cases">See ${cs.length===1?"the case":cs.length+" cases"}</button>`:""}</div></article>`;
 }
 function caseCard(c){

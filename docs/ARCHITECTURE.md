@@ -44,7 +44,8 @@ The guardian also counts rulings per submission, in `pendingRulings`. The count 
 | Open | A ruling; or anyone closes it when its cap is gone, or after 3 days |
 | Unclear | Anyone can ask for another round |
 | Stale | Can be opened again if the cap is still pending. A ruling for the same round still counts |
-| Vetoed, Cleared | Final for that evidence. Other evidence stays possible while the cap is pending |
+| Cleared | Final for that evidence. Other evidence stays possible while the cap is pending |
+| Vetoed | The cap is gone. If the very same cap is submitted again with the same `validAt`, the case can be opened again |
 
 Closing and reopening a case that was never ruled keeps its round, so nobody can cancel a ruling in flight.
 

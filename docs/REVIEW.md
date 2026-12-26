@@ -29,6 +29,16 @@ High means that a bad cap escapes a veto it should get, or that a user or owner 
 | 17 | High | The page assumed 18 decimals. An owner of a 6 decimal vault who typed a cap of 1,000,000 would have published a limit a trillion times too high | Amounts follow the token's decimals |
 | 18 | Low | The exit order asked for an unlimited approval of vault shares, which stayed after the order ended | It covers the shares held now, and a full withdrawal on the page also removes it |
 
+### Second pass, 27 December 2026
+
+Reviewed commit: `4c473172771cbc9ed497ceddf4bc2b534e0dba6f`. Findings 19 and 20 were written where no Solidity compiler was available. Afterwards their three tests were run on the reviewed commit, where they failed, and on the changed code, where they passed. Checking the change to the keeper led to finding 21.
+
+| # | Severity | Finding | Fix | Proof |
+|---|---|---|---|---|
+| 19 | High | A vetoed cap could come back without any possible veto. If the owner had a shorter timelock waiting, the curator could submit the same cap again so that `validAt` was the same to the second. That gave the same case id, and `openCase` refused it as already ruled. For a hard breach there is only one case id | A vetoed case can be opened again when its cap is pending again | `MetaMorphoV1_1.sol` lines 301 to 317 and `PendingLib.sol` line 38 allow the repeat; EVM test |
+| 20 | Medium | A maintenance or bot-check page that is not empty reads as "address not on the page". The ruling is then unclear, and the keeper never asked again, so a cap that the issuer's own page rules out went through with a warning | For a token whose issuer pages it knows, the keeper asks up to two more rounds, an hour apart | Run of the court code; EVM test |
+| 21 | Medium | The first version of fix 20 could be blocked. After an unclear ruling, a stranger could open the next round without sending it to the court. The keeper then counted the case as a stranger's and put it behind junk cases on an earlier cap, run after run, so its own second look never came. The same version put a repeated soft veto from finding 19 into that small budget | A second look belongs to the keeper no matter who opened the round, and its waiting time runs from the keeper's own last ruling. A case whose last outcome was a veto is judged like a new one | EVM tests; the first fails on the first version of fix 20 |
+
 Also changed, without a failing test and so not counted: `scripts/verify.mjs` read only the newest 50 cases and now reads all; the page's headline said that bad caps are revoked "in time", which nobody can promise.
 
 Finding 13 corrects this project's own first review, which had called the exit order fixed.
@@ -67,6 +77,11 @@ Finding 13 corrects this project's own first review, which had called the exit o
 
 ## Left open
 
+- The keeper looks at most three times at one cap, over about two hours. A longer outage of the issuer's pages still ends in a warning only. Anyone can ask for another round from the page.
+- The count of second looks is kept in the keeper's own state. Losing that state allows two more.
+
+- Only pending caps are judged. A market that the vault had accepted before CapWarden took the seat is not checked, and neither is a market removal, which a Morpho guardian could also revoke.
+- A cleared ruling never blocks a veto on other evidence. A stranger can try one page of the issuer after another until a model errs against a good cap. Each try costs them a ruling, and the curator has to submit again and wait.
 - An unclear ruling never vetoes. This is the design, and an imitation token still gets through with a warning.
 - A curator can revoke and resubmit. Each time costs the keeper one ruling and restarts the curator's own timelock.
 - The class text can contain persuasive prose, and an issuer can publish a false page. Filtering removes markers, not meaning.
