@@ -35,7 +35,7 @@ The case id is the hash of vault, market, cap, `validAt` and the two evidence li
 - a new submission is always a new case, even with the same cap;
 - two people with different evidence have two cases, and neither can block or use up the other;
 - opening the same case twice does nothing;
-- one trailing slash is ignored, and `//` and `/.` are refused, so a page has one spelling.
+- one trailing slash is ignored, and `//`, `/.` and capital letters are refused, so that a stranger cannot invent new spellings for one page.
 
 The guardian also counts rulings per submission, in `pendingRulings`. The count only grows, so neither a new round nor a flood of cases can hide a warning.
 
@@ -54,9 +54,9 @@ Closing and reopening a case that was never ruled keeps its round, so nobody can
 A mandate lists exact host names. The guardian accepts only plain `https` links on one listed host, both pages on the same one. The court checks this again. Then every validator, on its own:
 
 1. fetches the identity page and looks for the token's address in it, by code. A link that itself contains the address is refused, because many sites repeat the link in the page;
-2. fetches the class page, removes text that repeats its own link, and looks for the token's on-chain symbol, by code. The symbol can be trusted at this point because step 1 tied the contract to the issuer;
-3. asks the model one question about the whole page. A page over 60,000 characters is not ruled on;
-4. accepts a verdict only with a quote that code finds on the page.
+2. fetches the class page and looks for the token's on-chain symbol, by code. Words that repeat the page's own link cannot be quoted and do not count as the symbol, but they stay in the text that the model reads, because the case opener picks the link. The symbol can be trusted at this point because step 1 tied the contract to the issuer;
+3. asks the model one question about the whole page. If the page repeats its link, the model gets the same question again without those words, and both answers must agree. A page over 60,000 characters is not ruled on;
+4. accepts a verdict only with a quote that code finds on the page, in one piece and outside words that repeat the link.
 
 Validators must agree on verdict and reason exactly, and must find the leader's exact quote on their own copy. If their own model chose another quote, it is asked whether the leader's quote supports the verdict. A page or model that fails leaves the case as it was.
 

@@ -543,8 +543,8 @@ class Excerpts(Base):
 
     def test_echo_removal_leaves_an_ordinary_page_alone(self):
         text = "Lido tokens integration guide. Liquid staking for everyone."
-        self.assertEqual(m.without_echo(text, "https://a.fi/liquid-staking/faq"), text)
-        self.assertEqual(m.without_echo(text, "https://a.fi/x"), text)
+        self.assertEqual(m.citable(text, "https://a.fi/liquid-staking/faq"), text)
+        self.assertEqual(m.citable(text, "https://a.fi/x"), text)
 
     def test_missing_symbol_asks_no_model(self):
         self.w.pages[CLASS_URL] = "A page about something else"

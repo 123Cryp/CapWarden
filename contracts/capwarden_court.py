@@ -71,7 +71,7 @@ def plain(text):
 
 
 def host_of(url):
-    match = re.fullmatch(r"https://([a-z0-9.-]+)(/[A-Za-z0-9._~/-]*)", str(url))
+    match = re.fullmatch(r"https://([a-z0-9.-]+)(/[a-z0-9._~/-]*)", str(url))
     if not match:
         return ""
     host, path = match.groups()
@@ -110,7 +110,7 @@ def find_symbol(page, symbol):
     return match.start() if match else -1
 
 
-def without_echo(text, url):
+def citable(text, url):
     path = url.split("/", 3)[3].strip("/")
     out = text
     for part in sorted({path, *path.split("/")}, key=lambda p: (-len(p), p)):
@@ -118,8 +118,8 @@ def without_echo(text, url):
             continue
         words = [re.escape(w) for w in re.split(r"[-_./~]+", part) if w]
         if words:
-            out = re.sub(r"[-_./~\s]*".join(words), " ", out, flags=re.IGNORECASE)
-    return plain(out)
+            out = re.sub(r"[-_./~\s]*".join(words), "\n", out, flags=re.IGNORECASE)
+    return out
 
 
 def fenced(text):
@@ -184,6 +184,11 @@ def read_answer(raw):
     return verdict, plain(quote)
 
 
+def ask(spec, page):
+    prompt = build_prompt(spec["symbol"], spec["class_text"], page)
+    return read_answer(gl.nondet.exec_prompt(prompt, response_format="json"))
+
+
 def quote_counts(quote, text):
     if quote != plain(quote) or not (MIN_QUOTE_CHARS <= len(quote) <= MAX_QUOTE_CHARS):
         return False
@@ -222,18 +227,18 @@ def read_evidence(spec):
     page = fetch(spec["class_url"], "text")
     if not page.strip():
         return finding(RETRY, "CLASS_PAGE_UNREACHABLE"), ""
-    text = without_echo(plain(page), spec["class_url"])
-    if find_symbol(text, spec["symbol"]) < 0:
+    whole = plain(page)
+    text = citable(whole, spec["class_url"])
+    if min(find_symbol(whole, spec["symbol"]), find_symbol(text, spec["symbol"])) < 0:
         return finding("UNCLEAR", "SYMBOL_NOT_ON_CLASS_PAGE"), text
-    if len(text) > MAX_PAGE_CHARS:
+    if len(whole) > MAX_PAGE_CHARS:
         return finding("UNCLEAR", "PAGE_TOO_LONG"), text
     try:
-        raw = gl.nondet.exec_prompt(
-            build_prompt(spec["symbol"], spec["class_text"], text), response_format="json"
-        )
+        verdict, quote = ask(spec, whole)
+        if verdict != "UNCLEAR" and plain(text) != whole and ask(spec, plain(text))[0] != verdict:
+            verdict = "UNCLEAR"
     except Exception:
         return finding(RETRY, "MODEL_UNAVAILABLE"), text
-    verdict, quote = read_answer(raw)
     quote = as_on_page(quote, text)
     if verdict == "UNCLEAR" or not quote_counts(quote, text):
         return finding("UNCLEAR", "PAGE_DOES_NOT_SAY"), text

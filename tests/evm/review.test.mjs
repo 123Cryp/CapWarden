@@ -80,6 +80,14 @@ test("finding 07: one page cannot be judged again under another spelling of its 
   await w.refuses(w.open("safe", ["https://docs.lido.fi/deployed-contracts", LIDO[1]]), "AlreadyRuled");
 });
 
+test("finding 25: capital letters do not make a second case for one page", async () => {
+  await w.submit("safe");
+  await w.rule(await w.open("safe", LIDO), CLEARED);
+  for (const other of ["https://docs.lido.fi/guides/Lido-tokens-integration-guide", "https://docs.lido.fi/guides/lido-tokens-integration-guidE"]) {
+    await w.refuses(w.open("safe", [LIDO[0], other]), "EvidenceNotAllowed");
+  }
+});
+
 test("finding 08: a symbol the court cannot decode does not stop the court", async () => {
   // GenVM decodes a Solidity string as strict UTF-8, so one bad byte would make every decide() fail.
   const name = `0x${"20".padStart(64, "0")}${"02".padStart(64, "0")}${"ff41".padEnd(64, "0")}`;

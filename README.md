@@ -47,7 +47,7 @@ npm install --ignore-scripts
 npm run test:court     # court logic on an offline SDK stand-in
 npm run test:evm       # guardian, consumer, keeper and proof steps against the real Morpho contracts
 npm run test:page      # the page's encoder against the official SDK
-npm run test:mutation  # 53 deliberate breaks that the tests must catch
+npm run test:mutation  # 59 deliberate breaks that the tests must catch
 npm run vendor         # the Morpho sources against their original commits
 npm run verify         # the live deployment, no key needed
 ```
@@ -59,6 +59,7 @@ npm run verify         # the live deployment, no key needed
 - **The owner stays in charge.** The owner can replace CapWarden after the timelock. CapWarden shows this and cannot block it.
 - **An unclear ruling lets the cap through.** An imitation token ends as a public warning. An owner who wants it stopped must list the allowed collateral, which is a hard rule.
 - **Not audited.** The review in `docs/REVIEW.md` is a self-review.
+- **Evidence links are lowercase.** An issuer page whose address needs capital letters cannot be used.
 - **Test tokens stand in for real ones.** On the testnet the mandate says in public which test token stands for which Ethereum address.
 
 More: [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [internal review](docs/REVIEW.md), [status](docs/STATUS.md).

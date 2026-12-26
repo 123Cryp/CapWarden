@@ -626,14 +626,15 @@ contract CapWardenGuardian {
         return false;
     }
 
-    /// @dev Printable ASCII only, without the characters that could hide user info, a query or another path. Empty and
-    /// dotted path segments are refused, so a page does not get a second spelling.
+    /// @dev Printable ASCII only, without the characters that could hide user info, a query or another path. Capital
+    /// letters and empty or dotted path segments are refused, because many sites open the same page for them, and a
+    /// page with many spellings could be judged again and again.
     function _plainUrl(bytes calldata u) private pure returns (bool) {
         if (u.length > MAX_URL_BYTES) return false;
         for (uint256 i; i < u.length; ++i) {
             bytes1 ch = u[i];
-            bool ok = (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9") || ch == "-"
-                || ch == "_" || ch == "." || ch == "/" || ch == "~" || (ch == ":" && i == 5);
+            bool ok = (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch == "-" || ch == "_"
+                || ch == "." || ch == "/" || ch == "~" || (ch == ":" && i == 5);
             if (!ok) return false;
             if (ch == "." && i != 0 && (u[i - 1] == "." || u[i - 1] == "/")) return false;
             if (ch == "/" && i > 7 && u[i - 1] == "/") return false;

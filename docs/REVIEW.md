@@ -39,6 +39,38 @@ Reviewed commit: `4c473172771cbc9ed497ceddf4bc2b534e0dba6f`. Findings 19 and 20 
 | 20 | Medium | A maintenance or bot-check page that is not empty reads as "address not on the page". The ruling is then unclear, and the keeper never asked again, so a cap that the issuer's own page rules out went through with a warning | For a token whose issuer pages it knows, the keeper asks up to two more rounds, an hour apart | Run of the court code; EVM test |
 | 21 | Medium | The first version of fix 20 could be blocked. After an unclear ruling, a stranger could open the next round without sending it to the court. The keeper then counted the case as a stranger's and put it behind junk cases on an earlier cap, run after run, so its own second look never came. The same version put a repeated soft veto from finding 19 into that small budget | A second look belongs to the keeper no matter who opened the round, and its waiting time runs from the keeper's own last ruling. A case whose last outcome was a veto is judged like a new one | EVM tests; the first fails on the first version of fix 20 |
 
+### Third pass, 27 December 2026
+
+Reviewed commit: `a5b85aa5a17defe8e61e1934a2b12c377d48d123`. Another self-review with an AI assistant.
+
+| # | Severity | Finding | Fix | Proof |
+|---|---|---|---|---|
+| 22 | High | Fix 2 removed every run of words that repeats the link, and the case opener picks the link. On a site that shows the same page under any slug, an opener could delete the sentence that rules a token out, or join the two halves around a deleted piece into a quote that the page never said. That could clear a bad cap or veto a good one | The model reads the whole page. Words that repeat the link only cannot be quoted, and a quote cannot run across them | Two tests in `tests/test_review.py`, which fail on the reviewed commit |
+| 23 | Medium | The first version of fix 22 let the model read words that the opener had planted through the link. They could not be quoted, but they could still turn the verdict, and the model then only needed some real sentence as its quote | If the page repeats its link, the model reads the page twice, with and without those words. Both readings must give the same verdict, or the case is unclear. Planted words are missing from one reading, and deleted words are present in the other | Court test, which fails on the reviewed commit and on the first version of fix 22 |
+| 24 | Low | A link could cut the token's symbol out of a longer word, so a page about another token passed the symbol check | The symbol must stand alone on the page as it was fetched, and also after words that repeat the link are left out | Court test, as above |
+| 25 | Medium | Fix 7 missed capital letters. `docs.lido.fi` shows the same page for a link with other letter case, and `docs.ethena.fi` redirects to it. A stranger could have one page judged again under thousands of spellings, until the model erred | The guardian and the court refuse capital letters in evidence links | One court test and one EVM test, which fail on the reviewed commit |
+
+Findings 23 to 25 came from checking fix 22. Finding 2 is still closed: its test asks for a page that repeats a sentence from the link, and the case ends as unclear.
+
+**Do the listed hosts show the same page under a made-up slug?** Checked by hand in a browser on 27 December 2026, with a few links per host. No.
+
+| Link | docs.lido.fi | docs.ethena.fi |
+|---|---|---|
+| A made-up page | "Page Not Found", the slug is not on the page | "Page not found", the slug is not on the page |
+| A made-up page below a real one | "Page Not Found" | "Page not found" |
+| A real page's name in a made-up folder | Not checked | "Page not found" |
+| A real page with capital letters | The same page | The same page, after a redirect |
+| A real page with `.html` added | The same page | Not checked |
+
+So findings 22 to 24 could not be used on these two hosts with the links tried here. An owner can list any other host, and a site can change.
+
+### Left open after the third pass
+
+- A site may open one page under a few other names, such as with `.html`. Each is a separate case. Nobody can make many of them, but one page can be judged a few times.
+- Pages whose address needs capital letters cannot be used as evidence.
+- An opener can still pick a link whose words cover the deciding sentence. That case ends as unclear, and anyone can open another one with an ordinary link.
+- The two readings lower the risk of planted words. They do not prove that a model cannot be misled by the rest of the page.
+
 Also changed, without a failing test and so not counted: `scripts/verify.mjs` read only the newest 50 cases and now reads all; the page's headline said that bad caps are revoked "in time", which nobody can promise.
 
 Finding 13 corrects this project's own first review, which had called the exit order fixed.
