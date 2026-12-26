@@ -52,7 +52,7 @@ Reviewed commit: `a5b85aa5a17defe8e61e1934a2b12c377d48d123`. Another self-review
 
 Findings 23 to 25 came from checking fix 22. Finding 2 is still closed: its test asks for a page that repeats a sentence from the link, and the case ends as unclear.
 
-**Do the listed hosts show the same page under a made-up slug?** Checked by hand in a browser on 27 December 2026, with a few links per host. No.
+**Do the listed hosts show the same page under a made-up slug?** No. The AI assistant opened a few links per host in a browser on 27 December 2026. GenVM's own page reader was not used for this.
 
 | Link | docs.lido.fi | docs.ethena.fi |
 |---|---|---|
