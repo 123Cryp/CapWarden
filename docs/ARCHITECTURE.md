@@ -62,4 +62,4 @@ Morpho vaults hold spare funds in a market without collateral. Nobody can borrow
 
 ## Build settings
 
-Optimizer runs, `viaIR` and EVM version are those of each upstream `foundry.toml`. The vault factory is 24,400 bytes with its own `cancun` setting and is over the 24,576 byte limit when built for an older EVM. The only difference is that the metadata hash is left out of the bytecode, which changes no instruction.
+Optimizer runs, `viaIR` and EVM version are those of each upstream `foundry.toml`. The vault factory is 24,400 bytes with its own `cancun` setting and is over the 24,576 byte limit when built for an older EVM. Morpho Blue and the vault also leave out the metadata hash upstream. For AdaptiveCurveIrm that is the one setting chosen here, and it changes no instruction.
