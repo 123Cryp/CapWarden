@@ -329,7 +329,10 @@ test("attack: a looser mandate cannot be timed around the notice period", async 
   await w.run(w.owner, w.vault, "submitTimelock", [14n * DAY]);
   await w.pass(2n * DAY);
   await w.run(w.owner, w.guardian, "publishMandate", [w.vault.address, w.mandate()]);
-  assert.equal((await preview())[0], 1n);
+  // Asked by timestamp, not by preview: a second later the version is public already and binds new caps rightly.
+  const { publishedAt } = await w.read(w.guardian, "getMandate", [w.vault.address, 2n]);
+  assert.equal(await w.read(w.guardian, "versionFor", [w.vault.address, publishedAt + 14n * DAY]), 1n);
+  assert.equal(await w.read(w.guardian, "versionFor", [w.vault.address, publishedAt + 14n * DAY + 1n]), 2n);
 });
 
 test("attack: a token that breaks or floods its symbol cannot stop the court", async () => {
