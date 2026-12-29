@@ -8,14 +8,20 @@ const STALE = 5;
 const VETO_SOFT = 2;
 const PAGE = 50n;
 
+/** Seconds until the next look within one run, or 0 to end the run. GitHub can start the next one many hours late. */
+export function pause(report) {
+  if (report.some((r) => ["awaiting-finality", "second-look-later", "error"].includes(r.step))) return 300;
+  return report.some((r) => r.step !== "left-alone") ? 3 : 0;
+}
+
 /**
  * Finds pending caps and carries each case to its end: open, decide, wait for finality, resend if the message got lost.
  * Progress is read from chain, so a restart resumes and any number of keepers can run at once. Only the count and the
  * time of its own second looks are kept in `state`. Losing it costs a few more rulings and nothing else.
  */
 export class CapWardenKeeper {
-  constructor({ pub, guardian, vaultAbi, court, send, evidence, fromBlock, state = {}, resendAfter = 5400, maxDecisions = 10, maxForeign = 3, maxCloses = 5, maxCases = 200, maxRetries = 2, retryAfter = 3600, skip = [], now, log = () => {} }) {
-    Object.assign(this, { pub, guardian, vaultAbi, court, send, evidence, fromBlock, state, resendAfter, maxDecisions, maxForeign, maxCloses, maxCases, maxRetries, retryAfter, skip, log });
+  constructor({ pub, guardian, vaultAbi, court, send, evidence, fromBlock, state = {}, resendAfter = 5400, maxDecisions = 10, maxForeign = 3, maxCloses = 5, maxCases = 200, maxRetries = 2, retryAfter = 3600, maxFailures = 3, skip = [], now, log = () => {} }) {
+    Object.assign(this, { pub, guardian, vaultAbi, court, send, evidence, fromBlock, state, resendAfter, maxDecisions, maxForeign, maxCloses, maxCases, maxRetries, retryAfter, maxFailures, skip, log });
     this.now = now ?? (() => Math.floor(Date.now() / 1000));
     this.state.rulings ??= {};
     this.state.markets ??= {};
@@ -23,6 +29,7 @@ export class CapWardenKeeper {
     this.state.retries ??= {};
     this.state.decided ??= {};
     this.own = new Map();
+    this.failures = new Map();
   }
 
   read(functionName, args = [], contract = this.guardian) {
@@ -128,20 +135,23 @@ export class CapWardenKeeper {
         const { confirmed, pairs } = breach || idle || !mandate.collateralClass ? { confirmed: false, pairs: [["", ""]] } : await this.evidenceFor(vault, version, marketId);
         if (!pairs.length) throw new Error("No evidence pages are known for the hosts of this mandate");
         let opened = 0;
+        let later = false;
         for (const [identityUrl, classUrl] of pairs) {
           const id = await this.read("caseIdOf", [vault, marketId, cap, validAt, identityUrl, classUrl]);
           this.own.set(id, confirmed);
           const state = Number(await this.read("caseState", [id]));
           // A maintenance or bot-check page reads as "not proven". For a token whose issuer pages are known, that is
           // worth a few more rounds before a cap goes through with a warning only.
-          const again = state === VETOED || (state === UNCLEAR && confirmed && await this.mayRetry(id));
+          const wanted = state === UNCLEAR && confirmed && this.retriesLeft(id);
+          const again = state === VETOED || (wanted && await this.mayRetry(id));
+          later ||= wanted && !again;
           // A case that anyone closed while its cap is still pending was never ruled, so it is opened again.
           // A vetoed case whose cap is pending means that the very same cap was submitted again.
           if (![0, STALE].includes(state) && !again) continue;
           await this.send({ ...this.guardian, functionName: "openCase", args: [vault, marketId, identityUrl, classUrl] });
           opened++;
         }
-        return opened ? `opened${breach ? ` (${breachText(breach).join(", ")})` : ""}` : null;
+        return opened ? `opened${breach ? ` (${breachText(breach).join(", ")})` : ""}` : later ? "second-look-later" : null;
       });
     }
     return null;
@@ -178,9 +188,14 @@ export class CapWardenKeeper {
       this.state.rulings[key] = this.now();
       return "resent";
     }
-    if (c.retry && !this.due(c.id, c.openedAt)) return "left-alone";
+    if (c.retry && !this.due(c.id, c.openedAt)) return "second-look-later";
+    // A ruling that keeps failing costs a fee each time, so after a few tries it is left to the next run.
+    const failed = this.failures.get(key) ?? 0;
+    if (failed >= this.maxFailures) return "left-alone";
     if (!mayDecide()) return c.own ? "queued" : "left-alone";
+    this.failures.set(key, failed + 1);
     await this.court.decide(id);
+    this.failures.delete(key);
     this.state.decided[c.id] = this.state.rulings[key] = this.now();
     if (c.retry) this.state.retries[c.id] = (this.state.retries[c.id] ?? 0) + 1;
     return "decided";

@@ -460,19 +460,21 @@ class Answers(unittest.TestCase):
     pass
 
 
+BROKEN = None
 for name, (raw, want) in {
+    "unclear": ({"verdict": "UNCLEAR", "quote": ""}, ("UNCLEAR", "")),
     "dict": ({"verdict": "IN_CLASS", "quote": "q"}, ("IN_CLASS", "q")),
     "lower_case": ({"verdict": " out_of_class ", "quote": "q"}, ("OUT_OF_CLASS", "q")),
     "json_in_text": ('Sure: {"verdict":"IN_CLASS","quote":"q"} ok', ("IN_CLASS", "q")),
-    "text": ("IN_CLASS", ("UNCLEAR", "")), "empty": ("", ("UNCLEAR", "")), "none": (None, ("UNCLEAR", "")),
-    "list": ([1], ("UNCLEAR", "")), "unknown_verdict": ({"verdict": "MAYBE", "quote": "q"}, ("UNCLEAR", "")),
-    "retry_is_not_a_model_answer": ({"verdict": "RETRY", "quote": ""}, ("UNCLEAR", "")),
-    "quote_is_a_list": ({"verdict": "IN_CLASS", "quote": ["q"]}, ("UNCLEAR", "")),
-    "verdict_is_a_number": ({"verdict": 1, "quote": "q"}, ("UNCLEAR", "")),
+    "text": ("IN_CLASS", BROKEN), "empty": ("", BROKEN), "none": (None, BROKEN),
+    "list": ([1], BROKEN), "unknown_verdict": ({"verdict": "MAYBE", "quote": "q"}, BROKEN),
+    "retry_is_not_a_model_answer": ({"verdict": "RETRY", "quote": ""}, BROKEN),
+    "quote_is_a_list": ({"verdict": "IN_CLASS", "quote": ["q"]}, BROKEN),
+    "verdict_is_a_number": ({"verdict": 1, "quote": "q"}, BROKEN),
     "no_quote": ({"verdict": "IN_CLASS"}, ("IN_CLASS", "")),
-    "broken_json": ('{"verdict":', ("UNCLEAR", "")),
+    "broken_json": ('{"verdict":', BROKEN),
 }.items():
-    add(Answers, f"test_{name}", lambda self, raw=raw, want=want: self.assertEqual(m.read_answer(raw), want))
+    add(Answers, f"test_{name}", lambda self, raw=raw, want=want: self.assertEqual(m.read_answer(raw), want) if want else self.assertRaises(ValueError, m.read_answer, raw))
 
 
 class Quotes(unittest.TestCase):

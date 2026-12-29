@@ -17,7 +17,7 @@ jobs:
     # Starts only after the repository variable KEEPER_ENABLED is set to true.
     if: vars.KEEPER_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 270
     env:
       CAPWARDEN_NETWORK: ${{ vars.CAPWARDEN_NETWORK || 'bradbury' }}
     steps:
@@ -36,4 +36,4 @@ jobs:
           CAPWARDEN_PRIVATE_KEY: ${{ secrets.CAPWARDEN_PRIVATE_KEY }}
           LEADER_TIME_UNITS: ${{ vars.LEADER_TIME_UNITS }}
           VALIDATOR_TIME_UNITS: ${{ vars.VALIDATOR_TIME_UNITS }}
-          KEEPER_MINUTES: "45"
+          KEEPER_MINUTES: "240"

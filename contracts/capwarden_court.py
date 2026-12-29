@@ -174,14 +174,11 @@ def as_object(raw):
 
 def read_answer(raw):
     raw = as_object(raw)
-    verdict = raw.get("verdict", "")
+    verdict = raw.get("verdict")
     quote = raw.get("quote", "")
-    if not isinstance(verdict, str) or not isinstance(quote, str):
-        return "UNCLEAR", ""
-    verdict = verdict.strip().upper()
-    if verdict not in VERDICTS:
-        return "UNCLEAR", ""
-    return verdict, plain(quote)
+    if not isinstance(verdict, str) or not isinstance(quote, str) or verdict.strip().upper() not in VERDICTS:
+        raise ValueError("BROKEN_ANSWER")
+    return verdict.strip().upper(), plain(quote)
 
 
 def ask(spec, page):

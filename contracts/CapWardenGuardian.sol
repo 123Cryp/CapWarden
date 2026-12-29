@@ -598,20 +598,33 @@ contract CapWardenGuardian {
 
     /// @dev Lower-case letters, digits, dots and hyphens; two labels or more; no empty label. The last label starts with
     /// a letter and has two characters or more, so neither a decimal nor a hexadecimal IP address passes.
+    /// Four short numbers in a row are refused as well: public name services such as nip.io turn a name like
+    /// 10-0-0-1.nip.io into that address, which would point the validators' browsers at their own network.
     function _validHost(bytes calldata h) private pure returns (bool) {
         if (h.length < 4 || h.length > 100) return false;
         uint256 labels = 1;
         uint256 labelStart;
+        uint256 numbers;
+        uint256 digits;
         for (uint256 i; i < h.length; ++i) {
             bytes1 ch = h[i];
+            if (ch >= "0" && ch <= "9") {
+                ++digits;
+                continue;
+            }
+            numbers = digits == 0 || digits > 3 ? 0 : numbers + 1;
+            if (numbers == 4) return false;
+            digits = 0;
             if (ch == ".") {
                 if (i == labelStart || h[i - 1] == "-") return false;
                 ++labels;
                 labelStart = i + 1;
             } else if (ch == "-") {
                 if (i == labelStart) return false;
-            } else if ((ch < "a" || ch > "z") && (ch < "0" || ch > "9")) {
+            } else if (ch < "a" || ch > "z") {
                 return false;
+            } else {
+                numbers = 0;
             }
         }
         return labels > 1 && labelStart + 1 < h.length && h[labelStart] >= "a" && h[h.length - 1] != "-";

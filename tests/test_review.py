@@ -1,5 +1,6 @@
 """One regression test for every court finding in docs/REVIEW.md. Findings 1 to 7 fail on commit 6944fb9,
-findings 22 to 25 on commit a5b85aa."""
+findings 22 to 25 on commit a5b85aa,
+finding 26 on commit da18358."""
 import json
 import pathlib
 import sys
@@ -151,6 +152,16 @@ class Review(CourtBase):
         self.w.llm = lambda prompt: {"verdict": "IN_CLASS", "quote": said, "supports": True}
         r = self.decide()
         self.assertEqual((r["outcome"], r["reason"]), (4, "SYMBOL_NOT_ON_CLASS_PAGE"), "a page about another token was accepted")
+
+    # Fourth pass: the bug classes of an earlier project of the same author, InstallPact.
+    def test_finding_26_a_broken_model_answer_is_no_ruling(self):
+        good = {"verdict": "IN_CLASS", "quote": IN_FACT}
+        for raw in ("", None, [1], "I cannot help with that", '{"verdict":', {"verdict": "MAYBE", "quote": ""}, {**good, "quote": [IN_FACT]}):
+            with self.subTest(raw=raw):
+                self.setUp()
+                self.w.llm = lambda prompt, raw=raw: raw
+                self.error("MODEL_UNAVAILABLE", self.court.decide, CID)
+                self.assertEqual((len(self.court.order), self.w.sent), (0, []))
 
 
 del CourtBase

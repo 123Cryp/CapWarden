@@ -60,6 +60,8 @@ const MUTANTS = [
   ["a link cuts a symbol out of a longer word", C, `min(find_symbol(whole, spec["symbol"]), find_symbol(text, spec["symbol"]))`, `find_symbol(text, spec["symbol"])`],
   ["the court takes capital letters in a link", C, "(/[a-z0-9._~/-]*)", "(/[A-Za-z0-9._~/-]*)"],
   ["the guardian takes capital letters in a link", G, `bool ok = (ch >= "a" && ch <= "z")`, `bool ok = (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z")`],
+  ["a broken model answer is a ruling", C, `raise ValueError("BROKEN_ANSWER")`, `return "UNCLEAR", ""`],
+  ["a host name may spell an IP address", G, "if (numbers == 4) return false;", ""],
   ["a long page is cut in silence", C, "if len(whole) > MAX_PAGE_CHARS:", "if False:"],
   ["a failed fetch is ruled unclear", C, `if found["verdict"] == RETRY:\n            raise gl.vm.UserError(found["reason"])`, `if found["verdict"] == RETRY:\n            found["verdict"] = "UNCLEAR"`],
   ["the model is asked after a hard breach", C, "if breach != 0:", "if breach > 63:"],

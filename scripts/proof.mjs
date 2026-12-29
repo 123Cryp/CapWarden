@@ -99,7 +99,7 @@ export async function runProof(ctx) {
   save();
 
   // 4. The keeper carries the other cases to their end without being told what they are.
-  const keeper = makeKeeper(proof.keeper, { skip: [idOf("stale")] });
+  const keeper = makeKeeper(proof.keeper, { skip: [idOf("stale")], maxFailures: 10 });
   const casesOf = async () => {
     const out = {};
     for (const id of await keeper.pages("listCases")) {
@@ -123,7 +123,7 @@ export async function runProof(ctx) {
     if (outOfTime()) return "Not finished yet. Run 2 Prove again to continue.";
     const report = await keeper.tick();
     save();
-    const idle = report.every((r) => ["awaiting-finality", "error", "queued", "left-alone"].includes(r.step));
+    const idle = report.every((r) => ["awaiting-finality", "second-look-later", "error", "queued", "left-alone"].includes(r.step));
     await sleep(idle ? 60_000 : 3_000);
   }
 

@@ -47,14 +47,14 @@ npm install --ignore-scripts
 npm run test:court     # court logic on an offline SDK stand-in
 npm run test:evm       # guardian, consumer, keeper and proof steps against the real Morpho contracts
 npm run test:page      # the page's encoder against the official SDK
-npm run test:mutation  # 59 deliberate breaks that the tests must catch
+npm run test:mutation  # 61 deliberate breaks that the tests must catch
 npm run vendor         # the Morpho sources against their original commits
 npm run verify         # the live deployment, no key needed
 ```
 
 ## Limits you should know
 
-- **The timelock decides everything.** Vault V1.1 allows zero, or 1 to 14 days. With zero no veto is possible. One day leaves room for a ruling; three days leaves room for an appeal or an outage.
+- **The timelock decides everything.** Vault V1.1 allows zero, or 1 to 14 days. With zero no veto is possible. One day leaves room for a ruling; three days leaves room for an appeal, an outage or a late keeper. GitHub has started scheduled runs up to 11 hours apart.
 - **Only new caps are judged.** Markets that the vault accepted before CapWarden took the seat are not checked. Look at them before you deposit.
 - **The owner stays in charge.** The owner can replace CapWarden after the timelock. CapWarden shows this and cannot block it.
 - **An unclear ruling lets the cap through.** An imitation token ends as a public warning. An owner who wants it stopped must list the allowed collateral, which is a hard rule.

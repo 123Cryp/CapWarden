@@ -6,15 +6,17 @@ Findings 19 to 21 in `REVIEW.md` were fixed after commit `4c47317`. On a local E
 
 Findings 22 to 25 were fixed after commit `a5b85aa`. On a local EVM all tests passed with these fixes, and so did all 21 breaks of the court and the new break of the guardian. The Tests workflow then ran everything, with all 59 breaks, see below.
 
+Findings 26 to 28 were fixed after commit `da18358`. On a local EVM all tests passed with these fixes, and both new breaks were caught. The rest is left to the Tests workflow, see below.
+
 | Part | State |
 |---|---|
-| Court logic: 226 tests on an offline stand-in for the GenLayer SDK | Passing |
+| Court logic: 228 tests on an offline stand-in for the GenLayer SDK | Passing |
 | Guardian, consumer and keeper: 40 tests against the unmodified Morpho Blue, AdaptiveCurveIrm and Vault V1.1 bytecode on a local EVM | Passing |
-| Regression tests of the review in `REVIEW.md`: 23 on the local EVM, and 16 of the court tests above. The tests of findings 1 to 20, 22 and 25 were also run on the commit they were found in and failed there; the test of finding 21 fails on the first version of fix 20, and those of 23 and 24 on the first version of fix 22 | Passing |
+| Regression tests of the review in `REVIEW.md`: 26 on the local EVM, and 17 of the court tests above. The tests of findings 1 to 20, 22 and 25 to 28 were also run on the commit they were found in and failed there; the test of finding 21 fails on the first version of fix 20, and those of 23 and 24 on the first version of fix 22 | Passing |
 | Random sequences: 3 seeds of 250 steps with real vault deposits, checked after every step | Passing |
 | The steps of the live proof, including restarts and a late ruling, on a local EVM with the real court code | Passing |
 | Page: encoder against the SDK's source, ABIs against the compiled contracts | Passing |
-| 59 deliberate breaks | All caught |
+| 61 deliberate breaks | All caught |
 | 61 third-party files against their original git commits | Identical |
 | Page at 320, 390, 480, 720, 1024 and 1440 px, light and dark, against a local chain | No overflow, no control under 36 px |
 

@@ -1,6 +1,7 @@
 import path from "node:path";
 import { ROOT } from "./compile.mjs";
 import { NETWORK, loadJson, log, saveJson, sleep } from "./net.mjs";
+import { pause } from "../keeper/index.mjs";
 import { connect, keeperFor } from "./setup.mjs";
 
 const file = path.join(ROOT, "build", `keeper-${NETWORK}.json`);
@@ -12,8 +13,8 @@ for (;;) {
   const report = await keeper.tick();
   saveJson(file, state);
   if (!report.length) log("nothing to do");
-  // Stop when only waiting is left. The next scheduled run checks again, and all progress is on chain.
-  const waiting = report.every((r) => ["awaiting-finality", "error", "left-alone"].includes(r.step));
-  if (waiting || Date.now() >= until) break;
-  await sleep(3_000);
+  // The run ends when nothing is left to wait for. All progress is on chain, so the next run continues from there.
+  const seconds = pause(report);
+  if (!seconds || Date.now() + seconds * 1000 >= until) break;
+  await sleep(seconds * 1000);
 }

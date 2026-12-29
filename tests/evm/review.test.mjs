@@ -2,13 +2,14 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { encodeFunctionData, hexToBytes, parseEther, toHex } from "viem";
-import { CapWardenKeeper } from "../../keeper/index.mjs";
+import * as keeperModule from "../../keeper/index.mjs";
 import { ROOT } from "../../scripts/compile.mjs";
 import { create, loadJson } from "../../scripts/net.mjs";
 import { OUTCOMES, createVault, marketId } from "../../scripts/stack.mjs";
 import { openPage } from "../page_env.mjs";
 import { CAP, DAY, ETHENA, LIDO, PAGES, start } from "./world.mjs";
 
+const { CapWardenKeeper } = keeperModule;
 const { VETO_SOFT, CLEARED, UNCLEAR } = OUTCOMES;
 const PORT = 8596;
 let w, snapshot;
@@ -318,6 +319,41 @@ test("finding 20: retries end, and an imitation token gets none", async () => {
   const id = await w.read(w.guardian, "caseIdOf", [w.vault.address, w.ids.wrongClass, value, validAt, ...ETHENA]);
   assert.equal((await w.caseOf(id)).round, 3);
   assert.equal(rounds.filter((r) => r.endsWith(":2")).length, 1, "only the known token was asked again");
+});
+
+test("finding 27: a host name that spells an IP address is refused", async () => {
+  const other = await createVault(w.pub, w.owner, w.built, w.at.factory, w.at.weth, { salt: toHex(270, { size: 32 }) });
+  for (const host of ["127.0.0.1.nip.io", "a.10.0.0.1.sslip.io", "10-0-0-1.nip.io", "ip-10-0-0-1.example.com", "10-0-0-1a.nip.io"]) {
+    await w.refuses(w.run(w.owner, w.guardian, "publishMandate", [other.address, w.mandate({ hosts: [host] })]), "BadHost");
+  }
+  await w.run(w.owner, w.guardian, "publishMandate", [other.address, w.mandate({ hosts: ["docs.1.2.3.fi", "docs-2-0-1.a.fi", "1234-1-1-1.a.fi", "0x.org"] })]);
+});
+
+test("finding 28: one keeper run waits for its own second look", async () => {
+  await w.submit("wrongClass");
+  let clock = Number((await w.pub.getBlock()).timestamp);
+  const down = "<title>Down for maintenance</title>";
+  const court = w.localCourt({ pages: { [ETHENA[0]]: down, [ETHENA[1]]: down } });
+  const keeper = keeperOf(court, { now: () => clock });
+  await keeper.tick();
+  const wait = keeperModule.pause(await keeper.tick());
+  assert.equal(wait, 300, "GitHub may start the next run many hours later");
+  court.pages = PAGES;
+  for (let i = 0; i < 13; i++) { clock += wait; await keeper.tick(); }
+  assert.equal((await w.pending("wrongClass")).validAt, 0n);
+  assert.equal(keeperModule.pause(await keeper.tick()), 0, "nothing is left to wait for");
+});
+
+test("finding 28: one keeper run does not pay for a failing ruling without end", async () => {
+  await w.submit("wrongClass");
+  const court = w.localCourt();
+  let tries = 0;
+  court.decide = async () => { tries++; throw new Error("MODEL_UNAVAILABLE"); };
+  const keeper = keeperOf(court);
+  let report;
+  for (let i = 0; i < 8; i++) report = await keeper.tick();
+  assert.equal(tries, 3);
+  assert.equal(keeperModule.pause(report), 0);
 });
 
 test("finding 21: a stranger cannot keep the keeper from its own second look", async () => {

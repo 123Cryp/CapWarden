@@ -174,7 +174,7 @@ const WHAT={Open:"Waiting for the court",Vetoed:"Cap revoked",Cleared:"Fits the 
 const BREACH=[[1,"LLTV"],[2,"Oracle"],[4,"Interest model"],[8,"Cap size"],[16,"Banned list"],[32,"Allowed list"]];
 const REASON={PAGE_TOO_LONG:"The page is too long to be read whole, so it was not ruled on",LINK_NAMES_THE_ADDRESS:"The link itself contains the address, so the page proves nothing",ISSUER_PAGE_SAYS_SO:"The issuer's own page says so",HARD_RULE_BROKEN:"A hard rule is broken, so no model was asked",NO_SOFT_RULE_APPLIES:"No plain-language rule applies to this cap",ADDRESS_NOT_ON_ISSUER_PAGE:"The issuer's page does not show this token's address",SYMBOL_NOT_ON_CLASS_PAGE:"The page does not mention this token",PAGE_DOES_NOT_SAY:"The page does not say what the token is",EVIDENCE_NOT_ALLOWED:"The pages are not on a listed host",UNREADABLE_SYMBOL:"The token has no readable symbol",NO_TOKEN_ADDRESS:"The market has no token to check"};
 const PAGES={"docs.lido.fi":["https://docs.lido.fi/deployed-contracts/","https://docs.lido.fi/guides/lido-tokens-integration-guide"],"docs.ethena.fi":["https://docs.ethena.fi/technical-design/key-addresses","https://docs.ethena.fi/"]};
-const KEEPER_WAIT=3600, FIRST_GUESS=5400;
+const KEEPER_WAIT=43200, FIRST_GUESS=5400;
 
 /* Chain access */
 let queue=[],timer=null,rpcId=0;

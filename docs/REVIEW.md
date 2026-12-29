@@ -71,6 +71,26 @@ So findings 22 to 24 could not be used on these two hosts with the links tried h
 - An opener can still pick a link whose words cover the deciding sentence. That case ends as unclear, and anyone can open another one with an ordinary link.
 - The two readings lower the risk of planted words. They do not prove that a model cannot be misled by the rest of the page.
 
+### Fourth pass, 29 December 2026
+
+Reviewed commit: `da18358ed27e601f57d3827eb4ff170b18ccc347`. Every bug class in the changelog and the steward reviews of InstallPact, an earlier project of the same author, was looked for here. Another self-review with an AI assistant.
+
+| # | Severity | Finding | Fix | Proof |
+|---|---|---|---|---|
+| 26 | Medium | A broken model answer, such as empty text or cut-off JSON, became an unclear ruling. A technical fault then used up a ruling, put a warning on the cap and counted against the keeper's second looks | A broken answer is no ruling. The case stays open and can be decided again | Court test, which fails on the reviewed commit |
+| 27 | Low | Host names that spell an IP address, such as `10-0-0-1.nip.io`, were accepted in a mandate. GenVM's browser checks a link's port and top-level domain, not where the name leads (`genvm` at `abb71bf`, `modules/install/config/genvm-web-default.lua`) | The guardian refuses four short numbers in a row in a host name | EVM test, which fails on the reviewed commit |
+| 28 | Medium | The keeper relied on a run every hour. GitHub started the scheduled runs 4 to 11 hours apart between 27 and 29 December 2026. With a timelock of one day, the second looks of finding 20 could come too late, and the page promised a ruling within an hour of waiting | One run stays for up to four hours while it waits for a ruling or a second look. It tries a failing ruling three times. The page allows for twelve hours of waiting | Two EVM tests, which fail on the reviewed commit |
+
+| InstallPact bug | Here |
+|---|---|
+| A ruling that could still change had an effect on something else | Not present. The court's message leaves only after finalization, and a case changes no other case |
+| A late step shortened a deadline that was still running | Not present. A cap keeps the `validAt` that Morpho stored, and a new mandate cannot bind a cap that is already pending. The first mandate of a vault binds at once, on purpose |
+| An error page ended as "not proven" | Not present for error codes. GenVM's `render` fails on any status outside 200 to 299 and 304, and the court then makes no ruling. A maintenance page with status 200 is finding 20. A broken model answer was present, finding 26 |
+| One proof was used twice | Does not apply, nothing is paid out against a proof |
+| Host names that lead to a private network | Partly present, finding 27. Names under private endings such as `.internal` are refused by GenVM. A public name can still point to a private address, which only GenVM can prevent |
+| The local clock replaced the chain's time | Not present in the contracts. The keeper uses its own clock only for its waiting times |
+| The page pointed at an older deployment | Does not apply yet, nothing is deployed |
+
 Also changed, without a failing test and so not counted: `scripts/verify.mjs` read only the newest 50 cases and now reads all; the page's headline said that bad caps are revoked "in time", which nobody can promise.
 
 Finding 13 corrects this project's own first review, which had called the exit order fixed.
@@ -109,7 +129,9 @@ Finding 13 corrects this project's own first review, which had called the exit o
 
 ## Left open
 
-- The keeper looks at most three times at one cap, over about two hours. A longer outage of the issuer's pages still ends in a warning only. Anyone can ask for another round from the page.
+- The keeper looks at most three times at one cap, with at least an hour between two looks. A longer outage of the issuer's pages still ends in a warning only. Anyone can ask for another round from the page.
+- GitHub decides when a scheduled run starts. A gap longer than the timelock would mean no veto. Anyone can run a second keeper or open a case from the page.
+- A page that is gone or that keeps answering with an error gets no ruling, so its case stays open without the unclear warning.
 - The count of second looks is kept in the keeper's own state. Losing that state allows two more.
 
 - Only pending caps are judged. A market that the vault had accepted before CapWarden took the seat is not checked, and neither is a market removal, which a Morpho guardian could also revoke.
